@@ -17,8 +17,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Bikaner Marathon",
-  description: "Bikaner Marathon — races, routes, and registration.",
+  title: "Bikaji Bikaner Marathon",
+  description: "Bikaji Bikaner Marathon — races, routes, and registration.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

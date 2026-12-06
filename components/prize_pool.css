@@ -8,7 +8,13 @@
 .pp-in-wrap { position: relative; max-width: 1000px; margin: 0 auto; }
 
 /* a tear: rim = frayed fabric edge, hole = what shows through */
-.pp-tear { position: relative; transform: rotate(var(--rot, 0deg)); filter: drop-shadow(0 10px 14px rgba(45, 12, 2, .45)); }
+.pp-tear { position: relative; transform: rotate(var(--rot, 0deg)); }
+/* Shadow: a separate, pre-blurred copy of the tear shape. It never changes, so the browser draws it
+   once and keeps it, instead of recomputing a drop-shadow every time a number changes. */
+.pp-shadow {
+  position: absolute; inset: 0; background: rgba(45, 12, 2, .42);
+  transform: translate3d(0, 10px, 0); filter: blur(9px); will-change: transform; pointer-events: none;
+}
 .pp-rim {
   position: absolute; inset: 0;
   background:
@@ -18,7 +24,8 @@
 }
 .pp-hole { position: relative; background: radial-gradient(ellipse at 50% 38%, #fffaf4 0%, #f8ecdf 62%, #efd9c4 100%); box-shadow: inset 0 0 30px 6px rgba(120, 55, 20, .32); }
 .pp-hole-in { text-align: center; }
-.pp-num { font-variant-numeric: tabular-nums; }
+.pp-num { display: inline-block; font-variant-numeric: tabular-nums; text-align: inherit; }
+.pp-hole-in { contain: layout; }
 
 /* big tear: total + men / women */
 .pp-big { max-width: 720px; margin: 0 auto; }
@@ -50,8 +57,9 @@
 .pp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* tears open as they scroll into view */
-.pp-reveal { opacity: 0; transform: rotate(var(--rot, 0deg)) scale(.84); transition: opacity .7s ease var(--d, 0ms), transform 1s cubic-bezier(.2, .9, .25, 1.15) var(--d, 0ms); }
+.pp-reveal { will-change: transform, opacity; opacity: 0; transform: rotate(var(--rot, 0deg)) scale(.84); transition: opacity .7s ease var(--d, 0ms), transform 1s cubic-bezier(.2, .9, .25, 1.15) var(--d, 0ms); }
 .pp-reveal.pp-in { opacity: 1; transform: rotate(var(--rot, 0deg)) scale(1); }
+.pp-reveal.pp-done { will-change: auto; }
 
 @media (max-width: 760px) {
   .pp-row { grid-template-columns: 1fr; max-width: 360px; margin-left: auto; margin-right: auto; gap: 28px; }

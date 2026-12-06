@@ -1,23 +1,24 @@
 // Partner logos, shown in circles. Logo files live in public/partners/.
 // To add, remove or reorder a partner, edit this list.
+// fill: true = a round logo that fills the whole circle. zoom: true = less white space around the logo.
 const partners = [
-  { name: 'Bikaner Development Authority', logo: '/partners/bda.jpeg' },
-  { name: 'Bikaner Police', logo: '/partners/police.png' },
+  { name: 'Bikaner Development Authority', logo: '/partners/bda-trim.webp', zoom: true },
+  { name: 'Bikaner Police', logo: '/partners/police.png', fill: true },
+  { name: 'Indian Army', logo: '/partners/indian-army.webp', fill: true },
   { name: 'Bikaner Tourism', logo: '/partners/tourism.jpeg' },
-  { name: 'Bikaner Forest Department', logo: '/partners/forest.jpeg' },
-  { name: 'Bikaner Nagar Nigam', logo: '/partners/nagar-nigam.jpg' },
+  { name: 'Bikaner Forest Department', logo: '/partners/forest-trim.webp', zoom: true },
+  { name: 'Bikaner Nagar Nigam', logo: '/partners/nagar-nigam-trim.webp', zoom: true },
 ]
 
 export default function Partners() {
   return (
     <section className="bm-band">
       <div className="bm-wrap bm-center">
-        <div className="bm-eyebrow">Supported by</div>
-        <h2 className="bm-h2">Our Partners</h2>
+        <h2 className="bm-eyebrow">Supported by</h2>
         <div className="bm-partners">
           {partners.map((p) => (
             <figure key={p.name} className="bm-partner">
-              <div className="bm-pcircle">
+              <div className={`bm-pcircle${p.fill ? ' bm-pfill' : ''}${p.zoom ? ' bm-pzoom' : ''}`}>
                 <img src={p.logo} alt={p.name} loading="lazy" />
               </div>
               <figcaption>{p.name}</figcaption>
