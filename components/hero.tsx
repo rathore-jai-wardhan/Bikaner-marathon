@@ -162,6 +162,17 @@ export default function Hero() {
       ))}
 
       <div className="bm-copy">
+        <h1>
+          <img className="bm-title-sponsor" src="/sponsors/bikaji.webp" alt="Bikaji" width={487} height={263} />
+          BIKANER
+          <br />
+          <span>MARATHON</span>
+        </h1>
+        <div className="bm-powered">
+          <span>Powered by</span>
+          <img src="/sponsors/bnp-interiors.webp" alt="BNP Interiors" width={900} height={223} />
+        </div>
+        <div className="bm-tag">Run for fitness, unity, and a drug free Bikaner.</div>
         <div className="bm-venue">
           Venue Partner:
           <a href="https://www.laxminiwaspalace.com" target="_blank" rel="noopener noreferrer">
@@ -169,12 +180,6 @@ export default function Hero() {
             <span>The Laxmi Niwas Palace</span>
           </a>
         </div>
-        <h1>
-          BIKANER
-          <br />
-          <span>MARATHON</span>
-        </h1>
-        <div className="bm-tag">Run for fitness, unity, and a drug free Bikaner.</div>
         <div className="bm-date">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <rect x="3" y="5" width="18" height="16" rx="2" />

@@ -1,9 +1,10 @@
-// "Our Partners" on the home page (below About). Logos live in public/sponsors/.
-// Tiers: 1 = title sponsor (largest), 2 = key partners, 3 = other partners.
+// "Our Sponsors" and "Our Partners" on the home page (below About). Logos live in public/sponsors/.
+// Tiers: 1 = sponsors (top block), 2 = key partners, 3 = other partners.
 // To add, remove or reorder a partner, edit this list.
 // Partners with the same `pair` always stay side by side on one line.
 const SPONSORS = [
   { tier: 1, role: 'Title Sponsor', name: 'Bikaji', logo: '/sponsors/bikaji.webp' },
+  { tier: 1, role: 'Powered By', name: 'BNP Interiors', logo: '/sponsors/bnp-interiors.webp' },
   { tier: 2, role: 'Hydration Partner', name: 'Fast&Up', logo: '/sponsors/fast-and-up.webp' },
   { tier: 2, role: 'Protein Partner', name: 'Max Protein', logo: '/sponsors/max-protein.webp' },
   { tier: 3, role: 'Outdoor Partner', name: 'Saangari Ads', logo: '/sponsors/saangari.webp' },
@@ -37,10 +38,19 @@ function groups(list: Sponsor[]) {
 
 export default function Sponsors() {
   return (
-    <section className="sp" aria-labelledby="sp-title">
+    <section className="sp" aria-label="Our sponsors and partners">
       <div className="bm-wrap bm-center">
-        <h2 className="bm-h2" id="sp-title">Our Partners</h2>
-        {[1, 2, 3].map((tier) => (
+        <h2 className="bm-h2">Our Sponsors</h2>
+        {[1].map((tier) => (
+          <div key={tier} className={`sp-row sp-t${tier}`}>
+            {SPONSORS.filter((s) => s.tier === tier).map((s) => (
+              <Card key={s.name} s={s} />
+            ))}
+          </div>
+        ))}
+
+        <h2 className="bm-h2 sp-h2-next">Our Partners</h2>
+        {[2, 3].map((tier) => (
           <div key={tier} className={`sp-row sp-t${tier}`}>
             {groups(SPONSORS.filter((s) => s.tier === tier)).map((g) =>
               g.length > 1 ? (
