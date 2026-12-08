@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { STATES } from "../lib/state";
 import { citiesForState, OTHER_CITY_VALUE } from "../lib/cities";
 import { cleanPhone, isValidPhone } from "../lib/phone";
 import { BLOOD_GROUPS, cityProblem, emailProblem, isBloodGroup, MIN_AGE, nameProblem } from "../lib/validate";
+import { DISCOUNT_PATTERN, REFERRAL_PATTERN, discountedPrice, is2K, type DiscountKind } from "../lib/discounts";
 
 // Fields in the order they appear on the form, so we scroll to the first wrong one
 const FIELD_ORDER = [
@@ -13,8 +14,6 @@ const FIELD_ORDER = [
   "emergencyName", "emergencyPhone", "bloodGroup", "referralCode", "consentTerms",
 ];
 
-// Ambassador referral codes: AMB- + first name + last 4 digits of the ambassador's phone, e.g. AMB-JAI3210
-const REFERRAL_PATTERN = /^AMB-[A-Z]{2,20}[0-9]{4}$/;
 
 type Category = {
   id: string;
@@ -98,6 +97,11 @@ export default function RegisterForm({
     "idle" | "sending" | "awaiting_payment" | "verifying" | "payment_issue" | "done" | "error"
   >("idle");
   const [message, setMessage] = useState("");
+  // What the code field holds: nothing, an ambassador referral code, a discount code, or an unknown code
+  type CodeInfo =
+    | { type: "none" | "checking" | "referral" | "invalid" }
+    | { type: "discount"; label: string; kind: DiscountKind; value: number };
+  const [codeInfo, setCodeInfo] = useState<CodeInfo>({ type: "none" });
   const [order, setOrder] = useState<Order | null>(null);
   const [code, setCode] = useState("");
   // One message per wrongly filled field, e.g. { phone: "Please enter..." }
@@ -150,7 +154,36 @@ export default function RegisterForm({
   const hasDob = age !== null && age >= 0 && age <= 100;
   // Under 18 on race day: the guardian's phone and email are used instead
   const isMinor = hasDob && age < 18;
-  const isPaid = selected.price_paise > 0;
+  // Price shown to the runner. The server works it out again on submit, so this is only a preview.
+  const discountFor2K = codeInfo.type === "discount" && is2K(selected.name);
+  const pricePaise =
+    codeInfo.type === "discount" && !discountFor2K
+      ? discountedPrice(selected.price_paise, codeInfo)
+      : selected.price_paise;
+  const isPaid = pricePaise > 0;
+
+  // Look the code up a moment after the person stops typing
+  useEffect(() => {
+    const code = form.referralCode.trim().toUpperCase();
+    if (!code) { setCodeInfo({ type: "none" }); return; }
+    if (REFERRAL_PATTERN.test(code)) { setCodeInfo({ type: "referral" }); return; }
+    if (!DISCOUNT_PATTERN.test(code)) { setCodeInfo({ type: "invalid" }); return; }
+    setCodeInfo({ type: "checking" });
+    let cancelled = false;
+    const t = window.setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/register/code?code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.type === "discount") {
+          setCodeInfo({ type: "discount", label: data.label, kind: data.kind, value: Number(data.value) });
+        } else setCodeInfo({ type: data.type === "referral" ? "referral" : "invalid" });
+      } catch {
+        if (!cancelled) setCodeInfo({ type: "invalid" });
+      }
+    }, 400);
+    return () => { cancelled = true; window.clearTimeout(t); };
+  }, [form.referralCode]);
 
   // City list for the chosen state. States with no list just get a text box.
   const cityOptions = citiesForState(form.state);
@@ -203,9 +236,10 @@ export default function RegisterForm({
       errs.emergencyPhone = "The emergency contact number must be different from your own number.";
 
     if (!isBloodGroup(form.bloodGroup)) errs.bloodGroup = "Please select the blood group.";
-    const referral = form.referralCode.trim().toUpperCase();
-    if (referral && !REFERRAL_PATTERN.test(referral)) {
-      errs.referralCode = "Enter a valid code";
+    if (form.referralCode.trim()) {
+      if (codeInfo.type === "checking") errs.referralCode = "Checking the code, please try again in a moment.";
+      else if (codeInfo.type === "invalid" || codeInfo.type === "none") errs.referralCode = "Enter a valid code";
+      else if (discountFor2K) errs.referralCode = "Discount codes don't apply to the 2K Fun Run. Remove the code to continue.";
     }
 
     if (!form.consentTerms)
@@ -612,10 +646,18 @@ export default function RegisterForm({
       </div>
 
       <div>
-        <label className={labelClass} htmlFor="referralCode">Referral code (optional)</label>
+        <label className={labelClass} htmlFor="referralCode">Referral / discount code (optional)</label>
         <input id="referralCode" maxLength={30} autoComplete="off" autoCapitalize="characters"
           className={inputFor("referralCode")} value={form.referralCode}
           onChange={(e) => set("referralCode", e.target.value.toUpperCase().replace(/\s/g, ""))} />
+        {codeInfo.type === "discount" && !discountFor2K && (
+          <p className="mt-1 text-sm font-medium text-green-700">
+            ✓ {codeInfo.label}: you pay ₹{pricePaise / 100} instead of ₹{selected.price_paise / 100}
+          </p>
+        )}
+        {discountFor2K && (
+          <p className="mt-1 text-sm text-red-700">Discount codes don&apos;t apply to the 2K Fun Run.</p>
+        )}
         {fieldError("referralCode")}
       </div>
 
@@ -643,7 +685,7 @@ export default function RegisterForm({
         {status === "sending"
           ? "Please wait..."
           : isPaid
-            ? `Continue to payment (₹${selected.price_paise / 100})`
+            ? `Continue to payment (₹${pricePaise / 100})`
             : "Register"}
       </button>
     </form>
