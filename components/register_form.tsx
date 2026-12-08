@@ -185,6 +185,35 @@ export default function RegisterForm({
     return () => { cancelled = true; window.clearTimeout(t); };
   }, [form.referralCode]);
 
+  // Once the code checks out (or the field is emptied), drop any old error under the field,
+  // e.g. "Checking the code…" left over from clicking Continue during the lookup.
+  useEffect(() => {
+    const ok =
+      codeInfo.type === "none" ||
+      codeInfo.type === "referral" ||
+      (codeInfo.type === "discount" && !discountFor2K);
+    if (!ok) return;
+    setErrors((errs) => {
+      if (!errs.referralCode) return errs;
+      const next = { ...errs };
+      delete next.referralCode;
+      return next;
+    });
+  }, [codeInfo, discountFor2K]);
+
+  // Once the code is confirmed, remove any old error shown under the field
+  // (e.g. "Checking the code..." from pressing the button while it was still being checked)
+  useEffect(() => {
+    if (codeInfo.type !== "discount" && codeInfo.type !== "referral") return;
+    if (discountFor2K) return;
+    setErrors((errs) => {
+      if (!errs.referralCode) return errs;
+      const next = { ...errs };
+      delete next.referralCode;
+      return next;
+    });
+  }, [codeInfo, discountFor2K]);
+
   // City list for the chosen state. States with no list just get a text box.
   const cityOptions = citiesForState(form.state);
   const showCityInput = cityOther || cityOptions.length === 0;
