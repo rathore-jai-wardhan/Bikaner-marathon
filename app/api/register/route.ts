@@ -7,6 +7,7 @@ import { registrationCode } from "../../../lib/payment";
 import { sendNotifications } from "../../../lib/notify";
 import { cleanPhone, isValidPhone } from "../../../lib/phone";
 import { BLOOD_GROUPS, cityProblem, emailProblem, MIN_AGE, nameProblem, tidy } from "../../../lib/validate";
+import { DISCOUNT_PATTERN, REFERRAL_PATTERN, discountedPrice, is2K, type DiscountKind } from "../../../lib/discounts";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -28,8 +29,8 @@ function ageOn(dob: string, onDate: string): number {
   return age;
 }
 
-// Ambassador referral codes: AMB- + first name (letters only) + last 4 digits of their phone
-const REFERRAL_PATTERN = /^AMB-[A-Z]{2,20}[0-9]{4}$/;
+// The code field takes either an ambassador referral code (AMB-JAI3210, tracking only)
+// or a discount code (ICAI20, ARMY26, ...). Patterns are in lib/discounts.ts.
 const REFERRAL_FORMAT_MESSAGE =
   "Enter a valid code";
 
@@ -64,14 +65,14 @@ const schema = z.object({
   guardianName: z.string().max(200).default("").transform(tidy),
   guardianPhone: z.string().trim().max(30).default(""),
   guardianEmail: z.string().trim().toLowerCase().max(200).default(""),
-  // Optional ambassador referral code. Format: AMB- + first name + last 4 digits of the
-  // ambassador's phone, e.g. AMB-JAI3210. Stored in capitals. No discount, only tracking.
+  // Optional code: an ambassador referral code (AMB- + first name + last 4 digits of their
+  // phone, e.g. AMB-JAI3210, tracking only) or a discount code from the discount_codes table.
   referralCode: z
     .string()
     .max(40)
     .default("")
     .transform((v) => v.replace(/\s/g, "").toUpperCase())
-    .refine((v) => v === "" || REFERRAL_PATTERN.test(v), REFERRAL_FORMAT_MESSAGE),
+    .refine((v) => v === "" || REFERRAL_PATTERN.test(v) || DISCOUNT_PATTERN.test(v), REFERRAL_FORMAT_MESSAGE),
   consentTerms: z
     .boolean()
     .refine((v) => v === true, "Please accept the Terms, Privacy and Refund policies to continue."),
@@ -99,7 +100,7 @@ export async function POST(request: Request) {
 
   // Check 2: category must exist and be open. Price comes from the database.
   const found = await sql`
-    select id, price_paise, min_age, max_age, tshirt_sizes, is_open
+    select id, name, price_paise, min_age, max_age, tshirt_sizes, is_open
     from categories
     where id = ${d.categoryId}
   `;
@@ -224,7 +225,34 @@ export async function POST(request: Request) {
     emergencyPhone = ePhone;
   }
 
-  const isPaid = category.price_paise > 0;
+  // Check 4b: referral or discount code. The price is always worked out here, never taken from the form.
+  let referralCode: string | null = null;
+  let discountCode: string | null = null;
+  let pricePaise = Number(category.price_paise);
+  if (d.referralCode) {
+    if (REFERRAL_PATTERN.test(d.referralCode)) {
+      referralCode = d.referralCode;
+    } else {
+      const codes = await sql`
+        select code, kind, value from discount_codes
+        where code = ${d.referralCode} and is_active = true
+      `;
+      if (codes.length === 0) {
+        return Response.json({ error: "This code isn't valid.", field: "referralCode" }, { status: 400 });
+      }
+      if (is2K(String(category.name))) {
+        return Response.json(
+          { error: "Discount codes don't apply to the 2K Fun Run. Remove the code to continue.", field: "referralCode" },
+          { status: 400 }
+        );
+      }
+      discountCode = codes[0].code as string;
+      pricePaise = discountedPrice(pricePaise, { kind: codes[0].kind as DiscountKind, value: Number(codes[0].value) });
+    }
+  }
+  const discountPaise = Number(category.price_paise) - pricePaise;
+
+  const isPaid = pricePaise > 0;
 
   // Check 5: too many unfinished payment attempts from one email? (slows abuse)
   if (isPaid) {
@@ -254,7 +282,7 @@ export async function POST(request: Request) {
         category_id, full_name, date_of_birth, gender, phone, email, city, state,
         tshirt_size, emergency_name, emergency_phone, blood_group,
         guardian_name, guardian_phone, guardian_email, consent_terms, consent_messages,
-        consent_updates, amount_paise, status, referral_code
+        consent_updates, amount_paise, status, referral_code, discount_code, discount_paise
       )
       select
         ${d.categoryId}, ${d.fullName}, ${d.dateOfBirth}::date, ${d.gender},
@@ -266,7 +294,8 @@ export async function POST(request: Request) {
         -- Confirmations are part of registering, so they are always sent.
         -- The marketing opt-in was removed from the form, so it is always false.
         true, false,
-        ${category.price_paise}::integer, ${startStatus}::text, ${d.referralCode || null}::text
+        ${pricePaise}::integer, ${startStatus}::text, ${referralCode}::text,
+        ${discountCode}::text, ${discountPaise}::integer
       where (
         select count(*) from registrations
         where category_id = ${d.categoryId}
@@ -315,9 +344,9 @@ export async function POST(request: Request) {
   // Paid category: create the payment order at Razorpay
   try {
     const order = await createOrder({
-      amountPaise: category.price_paise,
+      amountPaise: pricePaise,
       receipt: registrationId,
-      notes: { registration_id: registrationId, category: d.categoryId },
+      notes: { registration_id: registrationId, category: d.categoryId, discount_code: discountCode ?? "" },
     });
     await sql`
       update registrations set razorpay_order_id = ${order.id}
@@ -328,7 +357,7 @@ export async function POST(request: Request) {
       requiresPayment: true,
       order: {
         orderId: order.id,
-        amount: category.price_paise,
+        amount: pricePaise,
         keyId: process.env.RAZORPAY_KEY_ID,
       },
     });
