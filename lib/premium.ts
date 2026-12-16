@@ -37,6 +37,13 @@ export async function realSlotsLeft(totalSlots: number): Promise<number> {
   return Math.max(0, totalSlots - Number(rows[0].n));
 }
 
+// Slots left counting only completed payments. This is the number visitors see, so it only
+// goes down once someone has actually paid (a started-but-unpaid payment doesn't change it).
+export async function paidSlotsLeft(totalSlots: number): Promise<number> {
+  const rows = await sql`select count(*)::int as n from premium_addons where status = 'paid'`;
+  return Math.max(0, totalSlots - Number(rows[0].n));
+}
+
 // What visitors see: the real number minus your display offset, never below 1 while any are left
 export function shownSlots(realLeft: number, offset: number): number {
   if (realLeft <= 0) return 0;

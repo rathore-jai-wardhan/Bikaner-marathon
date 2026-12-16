@@ -1,4 +1,4 @@
-import { getSettings, realSlotsLeft, shownSlots } from "../../../../lib/premium";
+import { getSettings, paidSlotsLeft, shownSlots } from "../../../../lib/premium";
 
 export const dynamic = "force-dynamic";
 
@@ -8,9 +8,9 @@ export const dynamic = "force-dynamic";
 // the real slot check happens on the server when an order is created.
 export async function GET() {
   const s = await getSettings();
-  const real = await realSlotsLeft(s.total_slots);
+  const left = await paidSlotsLeft(s.total_slots); // only paid add-ons count here
   return Response.json(
-    { open: s.is_open && real > 0, slotsLeft: shownSlots(real, s.display_offset) },
+    { open: s.is_open && left > 0, slotsLeft: shownSlots(left, s.display_offset) },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=10, stale-while-revalidate=300" } }
   );
 }

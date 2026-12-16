@@ -2,6 +2,9 @@ import { sql } from "../../../../lib/db";
 import { createOrder } from "../../../../lib/razorpay";
 import { alreadyPremium, findRegistration, getSettings, priceFor, realSlotsLeft } from "../../../../lib/premium";
 
+const SLOTS_BUSY =
+  "All remaining Premium slots are being booked right now. If a payment isn't completed, a slot frees up within 15 minutes, so please try again shortly.";
+
 export const dynamic = "force-dynamic";
 
 // POST /api/premium/order { registrationId, phone }
@@ -37,9 +40,10 @@ export async function POST(request: Request) {
 
   const price = priceFor(s.base_price_paise, reg.paidPaise);
 
-  // Reserve a slot only if one is really free (the same check runs inside the insert)
+  // Reserve a slot only if one is really free. A payment that someone has started holds its slot
+  // for 15 minutes, so two people can never pay for the last slot (the same check runs inside the insert).
   if ((await realSlotsLeft(s.total_slots)) <= 0) {
-    return Response.json({ error: "Sorry, all Premium slots are taken." }, { status: 409 });
+    return Response.json({ error: SLOTS_BUSY }, { status: 409 });
   }
   const rows = await sql`
     insert into premium_addons (registration_id, base_price_paise, credit_paise, amount_paise)
@@ -51,7 +55,7 @@ export async function POST(request: Request) {
     returning id
   `;
   if (rows.length === 0) {
-    return Response.json({ error: "Sorry, all Premium slots are taken." }, { status: 409 });
+    return Response.json({ error: SLOTS_BUSY }, { status: 409 });
   }
   const addonId = String(rows[0].id);
 
