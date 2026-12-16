@@ -31,7 +31,6 @@ export default function PremiumStrip() {
   return (
     <div className="bm-pstrip">
       <p className="bm-ps-text">
-        <span className="bm-ps-star" aria-hidden="true">★</span>
         <strong>Premium Add-on is now live</strong>
         <span className="bm-ps-sep" aria-hidden="true">·</span>
         <span className="bm-ps-sub">Limited slots, filling fast</span>
