@@ -5,6 +5,7 @@
 const SPONSORS = [
   { tier: 1, role: 'Title Sponsor', name: 'Bikaji', logo: '/sponsors/bikaji.webp' },
   { tier: 1, role: 'Powered By', name: 'BNP Interiors', logo: '/sponsors/bnp-interiors.webp' },
+  { tier: 1, role: 'Co-powered By', name: 'Rotary Club Bikaner Midtown', logo: '/sponsors/rotary-midtown.webp' },
   { tier: 2, role: 'Hydration Partner', name: 'Fast&Up', logo: '/sponsors/fast-and-up.webp' },
   { tier: 2, role: 'Protein Partner', name: 'Max Protein', logo: '/sponsors/max-protein.webp' },
   { tier: 3, role: 'Outdoor Partner', name: 'Saangari Ads', logo: '/sponsors/saangari.webp' },

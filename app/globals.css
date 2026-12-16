@@ -168,7 +168,7 @@ h1, h2, h3, .heading-font {
   text-align: center; padding: clamp(22px, 4vh, 40px) 16px 0;
 }
 /* Title sponsor above the event name: clearly smaller than BIKANER MARATHON, but a real headline element */
-.bm-title-sponsor { display: block; height: clamp(62px, 10vw, 108px); width: auto; margin: 0 auto 10px; filter: drop-shadow(0 3px 6px rgba(120, 50, 20, 0.18)); }
+.bm-title-sponsor { display: block; height: clamp(52px, 8.2vw, 90px); width: auto; margin: 0 auto 10px; filter: drop-shadow(0 3px 6px rgba(120, 50, 20, 0.18)); }
 .bm-powered {
   margin-top: 12px; display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--font-heading), sans-serif; font-weight: 600; font-size: clamp(12px, 1.4vw, 14px);
@@ -307,9 +307,9 @@ h1, h2, h3, .heading-font {
 .sp-logo { width: 100%; display: flex; align-items: center; justify-content: center; }
 .sp-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border-radius: 6px; }
 /* tier sizes */
-.sp-t1 .sp-card { width: min(420px, 100%); border: 1.5px solid var(--sun); box-shadow: 0 14px 34px -18px rgba(150, 90, 10, 0.55); }
+.sp-t1 .sp-card { width: min(320px, 100%); border: 1.5px solid var(--sun); box-shadow: 0 14px 34px -18px rgba(150, 90, 10, 0.55); }
 .sp-t1 .sp-role { background: var(--sun); color: var(--charcoal); font-size: 12.5px; }
-.sp-t1 .sp-logo { height: clamp(96px, 14vw, 140px); }
+.sp-t1 .sp-logo { height: clamp(96px, 12vw, 130px); }
 .sp-t2 .sp-card { width: min(330px, 100%); }
 .sp-t2 .sp-logo { height: clamp(76px, 10vw, 112px); }
 .sp-t3 .sp-card { width: min(250px, 100%); }
@@ -322,3 +322,19 @@ h1, h2, h3, .heading-font {
   .sp-pair .sp-card { flex: 1 1 0; width: auto; }
   .sp-role { font-size: 10px; letter-spacing: 1.2px; padding: 4px 9px; }
 }
+
+/* ================= Registrations-closing countdown (top strip, on every page) ================= */
+.bm-topbar { position: sticky; top: 0; z-index: 50; }
+.bm-topbar .bm-header { position: relative; top: auto; }
+.bm-countdown {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 10px;
+  padding: 6px 12px;
+  background: linear-gradient(110deg, #f6dc96, #e8a33d);
+  color: #4a2408; border-bottom: 1px solid rgba(232, 163, 61, 0.35);
+  font-family: var(--font-heading), sans-serif; font-style: italic;
+}
+.bm-cd-label { font-weight: 600; font-size: clamp(13px, 1.6vw, 15px); letter-spacing: 0.3px; }
+.bm-cd-time { display: inline-flex; align-items: baseline; gap: 2px; font-variant-numeric: tabular-nums; }
+.bm-cd-time b { font-weight: 800; font-size: clamp(16px, 2.1vw, 19px); color: #8f3f22; min-width: 1.25em; text-align: right; }
+.bm-cd-time small { font-weight: 600; font-size: 11.5px; margin-right: 7px; opacity: 0.9; }
+.bm-cd-time small:last-child { margin-right: 0; }

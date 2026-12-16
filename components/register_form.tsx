@@ -675,7 +675,7 @@ export default function RegisterForm({
       </div>
 
       <div>
-        <label className={labelClass} htmlFor="referralCode">Referral / discount code (optional)</label>
+        <label className={labelClass} htmlFor="referralCode">Referral code (optional)</label>
         <input id="referralCode" maxLength={30} autoComplete="off" autoCapitalize="characters"
           className={inputFor("referralCode")} value={form.referralCode}
           onChange={(e) => set("referralCode", e.target.value.toUpperCase().replace(/\s/g, ""))} />

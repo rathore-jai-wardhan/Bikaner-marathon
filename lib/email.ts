@@ -120,3 +120,58 @@ export async function sendConfirmation(registrationId: string): Promise<void> {
     `.catch(() => undefined);
   }
 }
+// Sends the Premium Add-on confirmation email once per add-on.
+export async function sendPremiumConfirmation(addonId: string): Promise<void> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!apiKey || !from) return;
+
+  const rows = await sql`
+    update premium_addons as p
+    set confirmation_sent_at = now()
+    from registrations as r, categories as c
+    where p.id = ${addonId}
+      and r.id = p.registration_id
+      and c.id = r.category_id
+      and p.status = 'paid'
+      and p.confirmation_sent_at is null
+    returning r.id as registration_id, r.full_name, r.guardian_name, r.email, p.amount_paise,
+              c.name as category_name
+  `;
+  const p = rows[0];
+  if (!p) return;
+
+  const premium = "BMP-" + addonId.slice(0, 8).toUpperCase();
+  const regCode = registrationCode(String(p.registration_id));
+  const name = esc(String(p.guardian_name ?? p.full_name));
+  const runner = esc(String(p.full_name));
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto;">
+      <h2>Premium Add-on confirmed ★</h2>
+      <p>Hello ${name},</p>
+      <p><strong>${runner}</strong> (${esc(String(p.category_name))}, ${regCode}) now has the
+      <strong>Premium Add-on</strong> for the Bikaji Bikaner Marathon on 27 December 2026.</p>
+      <p><strong>Premium ID:</strong> ${premium}<br/>Amount paid: Rs ${Number(p.amount_paise) / 100}</p>
+      <p>Bring this email to the dedicated Premium counter at the Bib Expo. We will share the
+      breakfast, hospitality area and race-day details closer to the date.</p>
+      <p>See you at the start line!<br/>Team Bikaner Marathon</p>
+    </div>`;
+  const text =
+    `Premium Add-on confirmed\n\n${String(p.full_name)} (${String(p.category_name)}, ${regCode}) now has the ` +
+    `Premium Add-on for the Bikaji Bikaner Marathon on 27 December 2026.\n` +
+    `Premium ID: ${premium}\nAmount paid: Rs ${Number(p.amount_paise) / 100}`;
+  try {
+    const res = await sendViaResend(apiKey, {
+      from,
+      to: [p.email],
+      subject: "Premium Add-on confirmed: Bikaji Bikaner Marathon 2026",
+      html,
+      text,
+    });
+    if (!res.ok) throw new Error(`Resend ${res.status}`);
+  } catch (err) {
+    console.error("Premium confirmation email failed", err);
+    // let it be retried later
+    await sql`update premium_addons set confirmation_sent_at = null where id = ${addonId}`.catch(() => undefined);
+  }
+}

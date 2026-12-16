@@ -1,0 +1,32 @@
+/* Premium Add-on page (app/premium/page.tsx) */
+.pm-page { background: var(--cream, #fbf6f1); color: var(--charcoal, #3a3a3a); padding-bottom: clamp(40px, 6vw, 72px); }
+.pm-top { text-align: center; padding: clamp(32px, 6vw, 56px) 18px 20px; }
+.pm-ex { font-family: var(--font-heading), sans-serif; font-weight: 700; letter-spacing: 4px; font-size: 12px; color: var(--rust, #8f3f22); }
+.pm-top h1 { font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: clamp(30px, 5.5vw, 46px); margin-top: 6px; }
+.pm-sub { max-width: 520px; margin: 10px auto 0; color: #6b5a50; line-height: 1.55; }
+.pm-slots {
+  display: inline-block; margin-top: 16px; padding: 7px 16px; border-radius: 999px;
+  font-family: var(--font-heading), sans-serif; font-weight: 700; font-size: 14px;
+  background: linear-gradient(110deg, #f6dc96, #e8a33d); color: #4a2408; box-shadow: 0 6px 16px -10px rgba(150, 90, 10, .7);
+}
+.pm-card {
+  max-width: 520px; margin: 8px auto 0; background: #fff; border: 1.5px solid #f1cf86; border-radius: 20px;
+  padding: clamp(18px, 3vw, 28px); box-shadow: 0 14px 34px -20px rgba(150, 90, 10, .55);
+}
+.pm-features { max-width: 900px; margin: clamp(40px, 6vw, 64px) auto 0; padding: 0 18px; }
+.pm-features h2 { font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: clamp(22px, 3.4vw, 30px); text-align: center; }
+.pm-feat-grid { margin-top: 22px; }
+.pm-photo { margin: 0 auto; max-width: 420px; }
+.pm-photo img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 16px 36px -22px rgba(60, 20, 5, .6); }
+.pm-photo figcaption { text-align: center; font-size: 13px; color: #8a776b; margin-top: 8px; font-style: italic; }
+@media (min-width: 860px) {
+  .pm-feat-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: start; }
+  .pm-photo { max-width: none; position: sticky; top: 120px; }
+  .pm-feat-grid .pm-list { margin-top: 0; }
+}
+
+/* shared benefits list (also used inside the race categories page) */
+.pm-list { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+
+.pm-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; font-size: 15px; }
+.pm-star { flex: none; color: #c8861e; font-size: 14px; line-height: 1.6; }

@@ -205,7 +205,7 @@ export default function RefundPolicy() {
 
               <p className="break-words">
                 <strong>Phone:</strong>{" "}
-                +91 94624 75332
+                +91 89052 70322
               </p>
 
               <p className="break-words">

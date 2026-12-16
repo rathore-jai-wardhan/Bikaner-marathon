@@ -4,6 +4,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import SiteHeader from "@/components/site_header";
 import Footer from "@/components/footer";
+import ClosingCountdown from "@/components/closing_countdown";
 
 const poppins = Poppins({
   variable: "--font-heading",
@@ -25,7 +26,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${poppins.variable} ${inter.variable}`}>
       <body>
-        <SiteHeader />
+        {/* countdown strip + header stay together at the top while scrolling */}
+        <div className="bm-topbar">
+          <ClosingCountdown />
+          <SiteHeader />
+        </div>
         {children}
         <Footer />
         <Analytics />

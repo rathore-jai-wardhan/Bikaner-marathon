@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import RouteMap, { type StravaRoute } from './route_map'
+import { PremiumFeatureList } from './premium_features'
 
 export type Race = {
   key: string
@@ -59,6 +60,28 @@ export default function RaceList({ races }: { races: Race[] }) {
   // Which route maps are open (maps start closed so phones don't load four maps at once)
   const [openMaps, setOpenMaps] = useState<Record<string, boolean>>({})
   const toggleMap = (key: string) => setOpenMaps((m) => ({ ...m, [key]: !m[key] }))
+  const [benefitsOpen, setBenefitsOpen] = useState(false)
+
+  // Premium slots left, as shown to visitors. Refreshed every 20 seconds so it counts down live.
+  const [slots, setSlots] = useState<number | null>(null)
+  useEffect(() => {
+    let stop = false
+    const load = async () => {
+      try {
+        const res = await fetch('/api/premium/slots', { cache: 'no-store' })
+        const data = await res.json()
+        if (!stop) setSlots(data.open ? Number(data.slotsLeft) : 0)
+      } catch {
+        // keep the last number
+      }
+    }
+    load()
+    const t = window.setInterval(load, 20000)
+    return () => {
+      stop = true
+      window.clearInterval(t)
+    }
+  }, [])
 
   // Fade each card in (and fill its distance bar) when it scrolls into view
   useEffect(() => {
@@ -171,21 +194,42 @@ export default function RaceList({ races }: { races: Race[] }) {
         })}
       </section>
 
-      <section className="rc-premium rc-reveal" style={{ '--d': '360ms' } as CSSProperties} aria-label="Premium registration">
+      <section className="rc-premium rc-reveal" style={{ '--d': '360ms' } as CSSProperties} aria-label="Premium add-on">
         <div className="rc-premium-in">
-          <div className="rc-lock" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#4a2408" strokeWidth="2" strokeLinecap="round">
-              <rect x="5" y="11" width="14" height="10" rx="2" fill="rgba(74,36,8,.15)" />
-              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-              <circle cx="12" cy="16" r="1.2" fill="#4a2408" />
-            </svg>
-          </div>
-          <div>
+          <div className="rc-pm-title">
             <div className="rc-ex">★ EXCLUSIVE ★</div>
-            <h3>Premium Add On</h3>
+            <h3>Premium Add-on</h3>
           </div>
-          <span className="rc-soon">Opening soon</span>
+          {slots !== null && (
+            <span className="rc-soon" aria-live="polite">
+              {slots > 0 ? <>Limited slots : <b>{slots}</b></> : 'Sold out'}
+            </span>
+          )}
+          <div className="rc-pm-actions">
+            {slots !== 0 && (
+              <a className="rc-btn rc-pm-btn" href="/premium" target="_blank" rel="noopener noreferrer">
+                Register
+              </a>
+            )}
+            <button
+              type="button"
+              className="rc-map-toggle rc-pm-toggle"
+              aria-expanded={benefitsOpen}
+              aria-controls="premium-benefits"
+              onClick={() => setBenefitsOpen((o) => !o)}
+            >
+              {benefitsOpen ? 'Hide benefits' : 'Benefits'}
+              <svg className="rc-chev" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
         </div>
+        {benefitsOpen && (
+          <div className="rc-pm-panel" id="premium-benefits">
+            <PremiumFeatureList />
+          </div>
+        )}
       </section>
       <p className="rc-note">* It is an optional add-on. Register for any race as usual, then pay a little extra to get exclusive extras.</p>
     </div>
