@@ -313,13 +313,12 @@ h1, h2, h3, .heading-font {
 .sp-t1 .sp-card { width: min(440px, 100%); border: 1.5px solid var(--sun); box-shadow: 0 14px 34px -18px rgba(150, 90, 10, 0.55); }
 .sp-t1 .sp-role { background: var(--sun); color: var(--charcoal); font-size: 12.5px; }
 .sp-t1 .sp-logo { height: clamp(104px, 13vw, 140px); }
-/* each sponsor slightly smaller than the one above (Bikaji > BNP > Rotary > Winsome) */
+/* each sponsor slightly smaller than the one above (Bikaji > BNP > the two Co-powered By sponsors) */
 .sp-t1 .sp-card:nth-child(2) { width: min(400px, 94%); }
 .sp-t1 .sp-card:nth-child(2) .sp-logo { height: clamp(92px, 11.5vw, 124px); }
-.sp-t1 .sp-card:nth-child(3) { width: min(360px, 88%); }
-.sp-t1 .sp-card:nth-child(3) .sp-logo { height: clamp(82px, 10vw, 110px); }
-.sp-t1 .sp-card:nth-child(4) { width: min(320px, 82%); }
-.sp-t1 .sp-card:nth-child(4) .sp-logo { height: clamp(72px, 9vw, 96px); }
+/* the two Co-powered By sponsors (3rd and 4th) are the same size */
+.sp-t1 .sp-card:nth-child(3), .sp-t1 .sp-card:nth-child(4) { width: min(320px, 82%); }
+.sp-t1 .sp-card:nth-child(3) .sp-logo, .sp-t1 .sp-card:nth-child(4) .sp-logo { height: clamp(72px, 9vw, 96px); }
 .sp-t2 .sp-card { width: min(330px, 100%); }
 .sp-t2 .sp-logo { height: clamp(76px, 10vw, 112px); }
 .sp-t3 .sp-card { width: min(250px, 100%); }
