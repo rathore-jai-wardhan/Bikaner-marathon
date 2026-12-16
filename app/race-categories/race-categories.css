@@ -58,7 +58,7 @@
 .rc-btn:focus-visible { outline: 3px solid var(--sun, #e8a33d); outline-offset: 2px; }
 
 /* premium */
-.rc-premium { max-width: 1080px; margin: 22px auto 0; padding: 0 clamp(14px, 3vw, 28px); }
+.rc-premium { max-width: 1080px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 28px); }
 .rc-premium-in {
   display: flex; align-items: center; gap: 18px; border-radius: 18px; padding: 18px clamp(18px, 2.6vw, 28px); color: #4a2408;
   background: linear-gradient(110deg, #f6dc96, #e8a33d 40%, #f8e3a6 55%, #d9962f); background-size: 200% 100%;
@@ -85,6 +85,7 @@
 .rc-soon { margin-left: auto; flex: none; font-family: var(--font-heading), sans-serif; font-weight: 600; font-size: 13px; padding: 7px 14px; border-radius: 99px; background: rgba(74, 36, 8, .12); border: 1px solid rgba(74, 36, 8, .25); }
 
 .rc-note { max-width: 1080px; margin: 18px auto 0; padding: 0 clamp(14px, 3vw, 28px); font-size: 13px; color: var(--rc-muted); text-align: center; }
+.rc-note-pm { margin: 10px auto 26px; }
 .rc-page { padding-bottom: clamp(48px, 7vw, 72px); }
 
 /* route map, opened under its race card */

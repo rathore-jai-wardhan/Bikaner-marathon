@@ -107,6 +107,44 @@ export default function RaceList({ races }: { races: Race[] }) {
 
   return (
     <div ref={root}>
+      <section className="rc-premium rc-reveal" style={{ '--d': '0ms' } as CSSProperties} aria-label="Premium add-on">
+        <div className="rc-premium-in">
+          <div className="rc-pm-title">
+            <div className="rc-ex">★ EXCLUSIVE ★</div>
+            <h3>Premium Add-on</h3>
+          </div>
+          {slots !== null && (
+            <span className="rc-soon" aria-live="polite">
+              {slots > 0 ? <>Limited slots : <b>{slots}</b></> : 'Sold out'}
+            </span>
+          )}
+          <div className="rc-pm-actions">
+            {slots !== 0 && (
+              <a className="rc-btn rc-pm-btn" href="/premium" target="_blank" rel="noopener noreferrer">
+                Register
+              </a>
+            )}
+            <button
+              type="button"
+              className="rc-map-toggle rc-pm-toggle"
+              aria-expanded={benefitsOpen}
+              aria-controls="premium-benefits"
+              onClick={() => setBenefitsOpen((o) => !o)}
+            >
+              {benefitsOpen ? 'Hide benefits' : 'Benefits'}
+              <svg className="rc-chev" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        {benefitsOpen && (
+          <div className="rc-pm-panel" id="premium-benefits">
+            <PremiumFeatureList />
+          </div>
+        )}
+      </section>
+      <p className="rc-note rc-note-pm">* It is an optional add-on. Register for any race as usual, then pay a little extra to get exclusive extras.</p>
       <section className="rc-races" aria-label="Race categories">
         {races.map((r, i) => {
           const href = r.categoryId ? `/register?category=${encodeURIComponent(r.categoryId)}` : '/register'
@@ -194,44 +232,6 @@ export default function RaceList({ races }: { races: Race[] }) {
         })}
       </section>
 
-      <section className="rc-premium rc-reveal" style={{ '--d': '360ms' } as CSSProperties} aria-label="Premium add-on">
-        <div className="rc-premium-in">
-          <div className="rc-pm-title">
-            <div className="rc-ex">★ EXCLUSIVE ★</div>
-            <h3>Premium Add-on</h3>
-          </div>
-          {slots !== null && (
-            <span className="rc-soon" aria-live="polite">
-              {slots > 0 ? <>Limited slots : <b>{slots}</b></> : 'Sold out'}
-            </span>
-          )}
-          <div className="rc-pm-actions">
-            {slots !== 0 && (
-              <a className="rc-btn rc-pm-btn" href="/premium" target="_blank" rel="noopener noreferrer">
-                Register
-              </a>
-            )}
-            <button
-              type="button"
-              className="rc-map-toggle rc-pm-toggle"
-              aria-expanded={benefitsOpen}
-              aria-controls="premium-benefits"
-              onClick={() => setBenefitsOpen((o) => !o)}
-            >
-              {benefitsOpen ? 'Hide benefits' : 'Benefits'}
-              <svg className="rc-chev" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        {benefitsOpen && (
-          <div className="rc-pm-panel" id="premium-benefits">
-            <PremiumFeatureList />
-          </div>
-        )}
-      </section>
-      <p className="rc-note">* It is an optional add-on. Register for any race as usual, then pay a little extra to get exclusive extras.</p>
     </div>
   )
 }
