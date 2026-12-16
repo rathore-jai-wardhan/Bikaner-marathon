@@ -3,6 +3,8 @@ import { sql } from "../../../../lib/db";
 import { verifyWebhookSignature } from "../../../../lib/razorpay";
 import { markPaid } from "../../../../lib/payment";
 import { sendNotifications } from "../../../../lib/notify";
+import { markPremiumPaid } from "../../../../lib/premium";
+import { sendPremiumConfirmation } from "../../../../lib/email";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -47,6 +49,17 @@ export async function POST(request: Request) {
   if (result.result === "paid" || result.result === "already_paid") {
     const id = result.registrationId;
     after(() => sendNotifications(id));
+  } else if (result.result === "not_found") {
+    // Not a race registration: maybe a Premium Add-on payment
+    const p = await markPremiumPaid(
+      payment.order_id,
+      payment.id,
+      typeof payment.amount === "number" ? payment.amount : null
+    );
+    if (p.result === "paid" || p.result === "already_paid") {
+      const addonId = p.addonId;
+      after(() => sendPremiumConfirmation(addonId));
+    }
   }
 
   // Keep a log of events we handled

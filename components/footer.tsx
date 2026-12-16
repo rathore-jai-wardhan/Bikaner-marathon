@@ -26,7 +26,7 @@ export default function Footer() {
         <div>
           <h4>Contact us</h4>
           <a href="mailto:team@bikanerrunclub.in">team@bikanerrunclub.in</a>
-          <a href="tel:+919462475332">+91 94624 75332</a>
+          <a href="tel:+918905270322">+91 89052 70322</a>
           <a
             href="https://www.google.com/maps/search/?api=1&query=Behind+Rajasthan+Patrika+Press+Amar+Singh+Pura+Bikaner+334001"
             target="_blank"

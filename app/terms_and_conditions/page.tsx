@@ -181,7 +181,7 @@ export default function TermsAndConditions() {
         "Organiser: BHAG BHARAT FOUNDATION",
         "Website: https://www.bikanermarathon.com/",
         "Email: team@bikanerrunclub.in",
-        "Helpline: +91 94624 75332",
+        "Helpline: +91 89052 70322",
         "Address: Behind Rajasthan Patrika Press, Amar singh pura , Bikaner 334001",
       ],
     },
@@ -285,7 +285,7 @@ export default function TermsAndConditions() {
               <strong>Email:</strong> team@bikanerrunclub.in
             </p>
             <p className="mt-2 break-words text-sm sm:text-base">
-              <strong>Phone:</strong> +91 94624 75332
+              <strong>Phone:</strong> +91 89052 70322
             </p>
           </section>
 

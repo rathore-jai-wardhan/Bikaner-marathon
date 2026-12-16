@@ -168,7 +168,7 @@ h1, h2, h3, .heading-font {
   text-align: center; padding: clamp(22px, 4vh, 40px) 16px 0;
 }
 /* Title sponsor above the event name: clearly smaller than BIKANER MARATHON, but a real headline element */
-.bm-title-sponsor { display: block; height: clamp(62px, 10vw, 108px); width: auto; margin: 0 auto 10px; filter: drop-shadow(0 3px 6px rgba(120, 50, 20, 0.18)); }
+.bm-title-sponsor { display: block; height: clamp(52px, 8.2vw, 90px); width: auto; margin: 0 auto 10px; filter: drop-shadow(0 3px 6px rgba(120, 50, 20, 0.18)); }
 .bm-powered {
   margin-top: 12px; display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--font-heading), sans-serif; font-weight: 600; font-size: clamp(12px, 1.4vw, 14px);
@@ -235,8 +235,10 @@ h1, h2, h3, .heading-font {
 .bm-photo {
   position: absolute; top: 0; right: 0; bottom: 0; width: 60%;
   background: linear-gradient(135deg, #c9714a, #e8a57e 80%, #d98a5f);
-  -webkit-mask-image: linear-gradient(to left, #000 45%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 45%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 70px);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, #000 45%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 70px);
+  mask-composite: intersect;
 }
 .bm-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 50%; display: block; }
 .bm-photo-placeholder {
@@ -247,8 +249,8 @@ h1, h2, h3, .heading-font {
   .bm-about-text { max-width: none; padding-right: 0; }
   .bm-photo {
     position: relative; width: 100%; aspect-ratio: 3 / 2; margin-bottom: -56px;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 55%, transparent 100%);
   }
   .bm-photo-placeholder { align-items: flex-start; justify-content: flex-start; text-align: left; }
 }
@@ -307,18 +309,76 @@ h1, h2, h3, .heading-font {
 .sp-logo { width: 100%; display: flex; align-items: center; justify-content: center; }
 .sp-logo img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border-radius: 6px; }
 /* tier sizes */
-.sp-t1 .sp-card { width: min(420px, 100%); border: 1.5px solid var(--sun); box-shadow: 0 14px 34px -18px rgba(150, 90, 10, 0.55); }
+.sp-t1 { flex-direction: column; align-items: center; }
+.sp-t1 .sp-card { width: min(440px, 100%); border: 1.5px solid var(--sun); box-shadow: 0 14px 34px -18px rgba(150, 90, 10, 0.55); }
 .sp-t1 .sp-role { background: var(--sun); color: var(--charcoal); font-size: 12.5px; }
-.sp-t1 .sp-logo { height: clamp(96px, 14vw, 140px); }
+.sp-t1 .sp-logo { height: clamp(104px, 13vw, 140px); }
+/* each sponsor slightly smaller than the one above (Bikaji > BNP > Rotary > Winsome) */
+.sp-t1 .sp-card:nth-child(2) { width: min(400px, 94%); }
+.sp-t1 .sp-card:nth-child(2) .sp-logo { height: clamp(92px, 11.5vw, 124px); }
+.sp-t1 .sp-card:nth-child(3) { width: min(360px, 88%); }
+.sp-t1 .sp-card:nth-child(3) .sp-logo { height: clamp(82px, 10vw, 110px); }
+.sp-t1 .sp-card:nth-child(4) { width: min(320px, 82%); }
+.sp-t1 .sp-card:nth-child(4) .sp-logo { height: clamp(72px, 9vw, 96px); }
 .sp-t2 .sp-card { width: min(330px, 100%); }
 .sp-t2 .sp-logo { height: clamp(76px, 10vw, 112px); }
 .sp-t3 .sp-card { width: min(250px, 100%); }
 .sp-pair { display: flex; gap: clamp(14px, 2vw, 22px); justify-content: center; max-width: 100%; }
 .sp-pair .sp-card { flex: 0 1 250px; min-width: 0; }
 .sp-t3 .sp-logo { height: clamp(60px, 7.4vw, 84px); }
+@media (min-width: 561px) { .sp-t3 .sp-role { white-space: nowrap; letter-spacing: 1.5px; } }
 @media (max-width: 560px) {
   .sp-t2 .sp-card, .sp-t3 .sp-card { width: calc(50% - 7px); padding-left: 10px; padding-right: 10px; }
   .sp-pair { width: 100%; gap: 14px; }
   .sp-pair .sp-card { flex: 1 1 0; width: auto; }
   .sp-role { font-size: 10px; letter-spacing: 1.2px; padding: 4px 9px; }
 }
+
+/* ================= Premium strip (top of every page, components/premium_strip.tsx) ================= */
+.bm-topbar { position: sticky; top: 0; z-index: 50; }
+.bm-topbar .bm-header { position: relative; top: auto; }
+.bm-pstrip {
+  display: flex; align-items: center; justify-content: center; gap: 8px 16px; flex-wrap: wrap;
+  padding: 7px 14px; text-align: center;
+  background: linear-gradient(110deg, #f6dc96, #e8a33d);
+  color: #4a2408; font-family: var(--font-heading), sans-serif;
+}
+.bm-ps-text { margin: 0; font-size: clamp(13px, 1.5vw, 14.5px); line-height: 1.35; }
+.bm-ps-text strong { font-weight: 700; letter-spacing: 0.2px; }
+.bm-ps-star { color: #8f3f22; margin-right: 7px; }
+.bm-ps-sep { margin: 0 8px; opacity: 0.6; }
+.bm-ps-sub { font-style: italic; font-weight: 500; }
+.bm-ps-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 5px 14px; border-radius: 999px; background: #8f3f22; color: #fff3d6;
+  font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; text-decoration: none; white-space: nowrap;
+  transition: background 0.2s, transform 0.2s;
+}
+.bm-ps-btn:hover { background: #6e2e17; transform: translateX(2px); }
+@media (max-width: 560px) {
+  .bm-pstrip { gap: 6px 10px; padding: 6px 10px; }
+  .bm-ps-sep, .bm-ps-sub { display: none; }
+  .bm-ps-btn { padding: 4px 11px; font-size: 12px; }
+}
+
+/* ================= Race-day countdown (home page, below the hero, components/race_countdown.tsx) =================
+   No box: it starts in the hero's dune colour and melts into the cream page below. */
+.rd {
+  text-align: center; padding: clamp(18px, 3vw, 30px) 16px clamp(34px, 5vw, 52px);
+  background: linear-gradient(180deg, var(--dune) 0%, #efdfd2 45%, var(--cream) 100%);
+  font-family: var(--font-heading), sans-serif;
+}
+.rd-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--rust); }
+.rd-clock { display: flex; justify-content: center; align-items: flex-start; margin-top: 10px; }
+.rd-unit { position: relative; display: flex; flex-direction: column; align-items: center; width: clamp(68px, 13vw, 128px); }
+.rd-num {
+  font-weight: 800; font-size: clamp(36px, 7.4vw, 72px); line-height: 1; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #bb5b37, #8f3f22); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rd-lbl { margin-top: 6px; font-size: clamp(10px, 1.3vw, 12px); font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #7a6558; }
+.rd-colon {
+  position: absolute; right: -0.18em; top: 0; font-weight: 300; font-size: clamp(30px, 6vw, 60px); line-height: 1.05;
+  color: rgba(143, 63, 34, 0.35);
+}
+.rd-live { margin-top: 10px; font-weight: 800; font-style: italic; font-size: clamp(26px, 5vw, 44px); color: var(--terracotta); }
+.rd-line { margin-top: 14px; font-size: 13.5px; font-style: italic; color: #8a776b; }

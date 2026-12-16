@@ -1,13 +1,17 @@
 // "Our Sponsors" and "Our Partners" on the home page (below About). Logos live in public/sponsors/.
-// Tiers: 1 = sponsors (top block), 2 = key partners, 3 = other partners.
+// Tiers: 1 = sponsors (top block, one below the other, each slightly smaller than the one above),
+// 2 = key partners, 3 = other partners.
 // To add, remove or reorder a partner, edit this list.
 // Partners with the same `pair` always stay side by side on one line.
 const SPONSORS = [
   { tier: 1, role: 'Title Sponsor', name: 'Bikaji', logo: '/sponsors/bikaji.webp' },
   { tier: 1, role: 'Powered By', name: 'BNP Interiors', logo: '/sponsors/bnp-interiors.webp' },
+  { tier: 1, role: 'Co-powered By', name: 'Rotary Club Bikaner Midtown', logo: '/sponsors/rotary-midtown.webp' },
+  { tier: 1, role: 'Co-powered By', name: 'Winsome', logo: '/sponsors/winsome.webp' },
   { tier: 2, role: 'Hydration Partner', name: 'Fast&Up', logo: '/sponsors/fast-and-up.webp' },
   { tier: 2, role: 'Protein Partner', name: 'Max Protein', logo: '/sponsors/max-protein.webp' },
-  { tier: 3, role: 'Outdoor Partner', name: 'Saangari Ads', logo: '/sponsors/saangari.webp' },
+  { tier: 3, role: 'Outdoor Partner', name: 'Saangari Ads', logo: '/sponsors/saangari.webp', pair: 'outdoor-health' },
+  { tier: 3, role: 'Healthcare Partner', name: 'Apex Hospitals', logo: '/sponsors/apex-hospitals.webp', pair: 'outdoor-health' },
   { tier: 3, role: 'Gym Partner', name: 'Endurance', logo: '/sponsors/endurance.webp', pair: 'gym' },
   { tier: 3, role: 'Gym Partner', name: 'Ace Fitness', logo: '/sponsors/ace-fitness.webp', pair: 'gym' },
 ]
