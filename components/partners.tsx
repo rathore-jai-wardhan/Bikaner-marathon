@@ -3,9 +3,9 @@
 // fill: true = a round logo that fills the whole circle. zoom: true = less white space around the logo.
 const partners = [
   { name: 'Bikaner Development Authority', logo: '/partners/bda-trim.webp', zoom: true },
-  { name: 'Bikaner Police', logo: '/partners/police.png', fill: true },
+  { name: 'Bikaner Police', logo: '/partners/police.webp', fill: true },
   { name: 'Indian Army', logo: '/partners/indian-army.webp', fill: true },
-  { name: 'Bikaner Tourism', logo: '/partners/tourism.jpeg' },
+  { name: 'Bikaner Tourism', logo: '/partners/tourism.webp' },
   { name: 'Bikaner Forest Department', logo: '/partners/forest-trim.webp', zoom: true },
   { name: 'Bikaner Nagar Nigam', logo: '/partners/nagar-nigam-trim.webp', zoom: true },
 ]
@@ -19,7 +19,7 @@ export default function Partners() {
           {partners.map((p) => (
             <figure key={p.name} className="bm-partner">
               <div className={`bm-pcircle${p.fill ? ' bm-pfill' : ''}${p.zoom ? ' bm-pzoom' : ''}`}>
-                <img src={p.logo} alt={p.name} loading="lazy" />
+                <img src={p.logo} alt={p.name} width={160} height={160} decoding="async" />
               </div>
               <figcaption>{p.name}</figcaption>
             </figure>
