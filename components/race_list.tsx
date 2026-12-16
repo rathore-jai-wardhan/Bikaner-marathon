@@ -113,11 +113,9 @@ export default function RaceList({ races }: { races: Race[] }) {
             <div className="rc-ex">★ EXCLUSIVE ★</div>
             <h3>Premium Add-on</h3>
           </div>
-          {slots !== null && (
-            <span className="rc-soon" aria-live="polite">
-              {slots > 0 ? <>Limited slots : <b>{slots}</b></> : 'Sold out'}
-            </span>
-          )}
+          <span className="rc-soon" aria-live="polite">
+            {slots === null ? 'Limited slots' : slots > 0 ? <>Limited slots : <b>{slots}</b></> : 'Sold out'}
+          </span>
           <div className="rc-pm-actions">
             {slots !== 0 && (
               <a className="rc-btn rc-pm-btn" href="/premium" target="_blank" rel="noopener noreferrer">
