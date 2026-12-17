@@ -15,7 +15,7 @@ export default function RegistrationsClosed() {
           We couldn't be more grateful for the overwhelming response to the inaugural edition of the Bikaner Marathon.
           Thank you for your support and enthusiasm! 
         </p>
-        <p className="rcl-date">See you at the start line on Sunday, 27th December.</p>
+        <p className="rcl-date">See you at the BIB expo on 26th December at Junagarh fort (Timing: 11:00 AM - 05:00 PM).</p>
       </div>
     </main>
   )
