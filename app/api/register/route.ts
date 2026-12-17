@@ -8,6 +8,7 @@ import { sendNotifications } from "../../../lib/notify";
 import { cleanPhone, isValidPhone } from "../../../lib/phone";
 import { BLOOD_GROUPS, cityProblem, emailProblem, MIN_AGE, nameProblem, tidy } from "../../../lib/validate";
 import { DISCOUNT_PATTERN, REFERRAL_PATTERN, discountedPrice, is2K, type DiscountKind } from "../../../lib/discounts";
+import { REGISTRATIONS_CLOSED } from "../../../lib/registration_status";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -79,6 +80,11 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  // Registrations closed (switch in lib/registration_status.ts)
+  if (REGISTRATIONS_CLOSED) {
+    return Response.json({ error: "Registrations for the Bikaner Marathon 2026 are now closed." }, { status: 403 });
+  }
+
   // Read what the form sent
   let body: unknown;
   try {

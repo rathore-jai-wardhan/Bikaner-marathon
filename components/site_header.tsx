@@ -9,6 +9,10 @@ import { useEffect, useState } from 'react'
 const links = [
   { href: '/', label: 'Home' },
   { href: '/race-categories', label: 'Race Categories' },
+  {
+    href: 'https://docs.google.com/forms/d/e/1FAIpQLSeMNWBcuVZFpWQpFBKSPABGatIjdS_6xq-lkJm_OtfKCbwdHA/viewform',
+    label: 'Become a Volunteer',
+  },
   { href: 'https://www.tourism.rajasthan.gov.in/bikaner.html', label: 'Explore Bikaner' },
   { href: '#contact', label: 'Contact us' },
 ]
