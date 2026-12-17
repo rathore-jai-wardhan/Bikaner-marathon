@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import RouteMap, { type StravaRoute } from './route_map'
-import { PremiumFeatureList } from './premium_features'
+import { PremiumFeatureList } from './premium_feature_list'
 
 export type Race = {
   key: string

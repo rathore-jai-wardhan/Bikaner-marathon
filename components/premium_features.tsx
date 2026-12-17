@@ -1,5 +1,5 @@
 // Everything the Premium Add-on includes. Shown on the race categories page (Benefits)
-// and on the /premium page. Edit this one list to change both.
+// and on the /premium page, and in the Premium confirmation email. Edit this one list to change all three.
 export const PREMIUM_FEATURES = [
   'An exclusive breakfast experience at the iconic Laxmi Niwas Palace.',
   'Access to a dedicated Premium Hospitality Area with Live Music.',
@@ -14,15 +14,4 @@ export const PREMIUM_FEATURES = [
   'Access to an exclusive circle of fellow Premium Runners, creating opportunities to connect, interact and network beyond race day.',
 ]
 
-export function PremiumFeatureList({ className = '' }: { className?: string }) {
-  return (
-    <ul className={`pm-list ${className}`}>
-      {PREMIUM_FEATURES.map((f) => (
-        <li key={f}>
-          <span className="pm-star" aria-hidden="true">★</span>
-          <span>{f}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
+// The list as shown on the pages (with the breakfast menu pop-up) is in premium_feature_list.tsx.

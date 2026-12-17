@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import PremiumLive from '../../components/premium_live'
-import { PremiumFeatureList } from '../../components/premium_features'
+import { PremiumFeatureList } from '../../components/premium_feature_list'
 import './premium.css'
 
 export const metadata: Metadata = {

@@ -381,3 +381,27 @@ h1, h2, h3, .heading-font {
 }
 .rd-live { margin-top: 10px; font-weight: 800; font-style: italic; font-size: clamp(26px, 5vw, 44px); color: var(--terracotta); }
 .rd-line { margin-top: 14px; font-size: 13.5px; font-style: italic; color: #8a776b; }
+
+
+/* ================= Breakfast menu pop-up (components/premium_feature_list.tsx) ================= */
+.pm-menu-link {
+  appearance: none; border: 0; background: none; padding: 0; cursor: pointer; font: inherit;
+  color: #8f3f22; font-weight: 700; font-style: italic; text-decoration: none;
+}
+.pm-menu-link:hover { color: #bb5b37; }
+.pm-menu-overlay {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(30, 14, 6, 0.78); animation: pmMenuFade 0.2s ease-out;
+}
+.pm-menu-box { position: relative; max-width: min(560px, 100%); max-height: 100%; }
+.pm-menu-box img {
+  display: block; width: 100%; height: auto; max-height: calc(100dvh - 32px); object-fit: contain;
+  border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+}
+.pm-menu-close {
+  position: absolute; top: -12px; right: -12px; width: 38px; height: 38px; border-radius: 50%;
+  border: 2px solid #fff3d6; background: #8f3f22; color: #fff; font-size: 24px; line-height: 1; cursor: pointer;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+@media (max-width: 600px) { .pm-menu-close { top: 6px; right: 6px; } }
+@keyframes pmMenuFade { from { opacity: 0; } to { opacity: 1; } }
