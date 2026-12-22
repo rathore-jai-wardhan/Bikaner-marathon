@@ -1,8 +1,11 @@
 import { sql } from "./db";
 import { cleanPhone } from "./phone";
 
-// Premium add-on: an upgrade bought on top of an existing, confirmed registration.
-// Price = ₹2,999 minus what the runner already paid for their race.
+// Premium comes two ways, sharing one pool of slots:
+//  1. Add-on: an upgrade bought on top of an existing, confirmed registration.
+//     Price = ₹2,999 minus what the runner already paid for their race.
+//  2. Premium registration: a brand-new registration at a flat ₹2,999 (registrations.premium_purchase).
+//     When it is paid, a paid premium_addons row is created for it (createPremiumForRegistration).
 
 const HOLD_MINUTES = 15; // a slot is held while a payment is in progress
 
@@ -27,14 +30,37 @@ export async function getSettings(): Promise<PremiumSettings> {
   };
 }
 
-// Real places left: paid ones and payments in progress both count as taken
+// Real places left: paid ones and payments in progress (add-ons and new Premium registrations)
+// all count as taken
 export async function realSlotsLeft(totalSlots: number): Promise<number> {
   const rows = await sql`
-    select count(*)::int as n from premium_addons
-    where status = 'paid'
-       or (status = 'pending' and created_at > now() - make_interval(mins => ${HOLD_MINUTES}))
+    select
+      (select count(*) from premium_addons
+        where status = 'paid'
+           or (status = 'pending' and created_at > now() - make_interval(mins => ${HOLD_MINUTES})))
+      +
+      (select count(*) from registrations
+        where premium_purchase and status = 'pending'
+          and created_at > now() - make_interval(mins => ${HOLD_MINUTES}))
+      as n
   `;
   return Math.max(0, totalSlots - Number(rows[0].n));
+}
+
+// A paid Premium registration gets its own paid premium_addons row, so it counts as a Premium
+// slot, is ticked as Premium on the registration, and gets the Premium email.
+// Safe to call more than once: it never creates a second paid row.
+export async function createPremiumForRegistration(registrationId: string, paymentId: string): Promise<void> {
+  await sql`
+    insert into premium_addons
+      (registration_id, base_price_paise, credit_paise, amount_paise, status, razorpay_payment_id, paid_at)
+    select r.id, r.amount_paise, 0, r.amount_paise, 'paid', ${paymentId}, now()
+    from registrations r
+    where r.id = ${registrationId}
+      and r.premium_purchase
+      and r.status = 'paid'
+      and not exists (select 1 from premium_addons p where p.registration_id = r.id and p.status = 'paid')
+  `;
 }
 
 // Slots left counting only completed payments. This is the number visitors see, so it only

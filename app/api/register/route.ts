@@ -9,6 +9,7 @@ import { cleanPhone, isValidPhone } from "../../../lib/phone";
 import { BLOOD_GROUPS, cityProblem, emailProblem, MIN_AGE, nameProblem, tidy } from "../../../lib/validate";
 import { DISCOUNT_PATTERN, REFERRAL_PATTERN, discountedPrice, is2K, type DiscountKind } from "../../../lib/discounts";
 import { REGISTRATIONS_CLOSED } from "../../../lib/registration_status";
+import { getSettings, realSlotsLeft } from "../../../lib/premium";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -74,17 +75,15 @@ const schema = z.object({
     .default("")
     .transform((v) => v.replace(/\s/g, "").toUpperCase())
     .refine((v) => v === "" || REFERRAL_PATTERN.test(v) || DISCOUNT_PATTERN.test(v), REFERRAL_FORMAT_MESSAGE),
+  // Premium registration (from the /premium page): flat Premium price, no codes,
+  // allowed even after normal registrations close. Shares the Premium slots.
+  premium: z.boolean().default(false),
   consentTerms: z
     .boolean()
     .refine((v) => v === true, "Please accept the Terms, Privacy and Refund policies to continue."),
 });
 
 export async function POST(request: Request) {
-  // Registrations closed (switch in lib/registration_status.ts)
-  if (REGISTRATIONS_CLOSED) {
-    return Response.json({ error: "Registrations for the Bikaner Marathon 2026 are now closed." }, { status: 403 });
-  }
-
   // Read what the form sent
   let body: unknown;
   try {
@@ -104,14 +103,31 @@ export async function POST(request: Request) {
   }
   const d = parsed.data;
 
-  // Check 2: category must exist and be open. Price comes from the database.
+  // Registrations closed (switch in lib/registration_status.ts). Premium registrations stay open
+  // as long as Premium sales are open and slots are left.
+  let premiumPricePaise = 0;
+  if (d.premium) {
+    const settings = await getSettings();
+    if (!settings.is_open || (await realSlotsLeft(settings.total_slots)) <= 0) {
+      return Response.json(
+        { error: "Sorry, all Premium slots are taken. If a payment isn't completed, a slot may free up within 15 minutes." },
+        { status: 409 }
+      );
+    }
+    premiumPricePaise = settings.base_price_paise;
+  } else if (REGISTRATIONS_CLOSED) {
+    return Response.json({ error: "Registrations for the Bikaner Marathon 2026 are now closed." }, { status: 403 });
+  }
+
+  // Check 2: category must exist and be open (Premium registrations may use closed categories).
+  // Price comes from the database.
   const found = await sql`
     select id, name, price_paise, min_age, max_age, tshirt_sizes, is_open
     from categories
     where id = ${d.categoryId}
   `;
   const category = found[0];
-  if (!category || !category.is_open) {
+  if (!category || (!category.is_open && !d.premium)) {
     return Response.json(
       { error: "Registration for this category is not open." },
       { status: 400 }
@@ -231,11 +247,32 @@ export async function POST(request: Request) {
     emergencyPhone = ePhone;
   }
 
+  // Premium registration: someone already registered (any race) should upgrade instead
+  if (d.premium) {
+    const existing = await sql`
+      select 1 from registrations
+      where lower(trim(full_name)) = lower(trim(${d.fullName}))
+        and date_of_birth = ${d.dateOfBirth}::date
+        and status in ('paid', 'confirmed_free')
+      limit 1
+    `;
+    if (existing.length > 0) {
+      return Response.json(
+        {
+          error:
+            "This runner is already registered. Use \"Already registered? Upgrade\" above with the registration ID to add Premium.",
+          field: "fullName",
+        },
+        { status: 409 }
+      );
+    }
+  }
+
   // Check 4b: referral or discount code. The price is always worked out here, never taken from the form.
   let referralCode: string | null = null;
   let discountCode: string | null = null;
-  let pricePaise = Number(category.price_paise);
-  if (d.referralCode) {
+  let pricePaise = d.premium ? premiumPricePaise : Number(category.price_paise);
+  if (d.referralCode && !d.premium) {
     if (REFERRAL_PATTERN.test(d.referralCode)) {
       referralCode = d.referralCode;
     } else {
@@ -256,7 +293,7 @@ export async function POST(request: Request) {
       pricePaise = discountedPrice(pricePaise, { kind: codes[0].kind as DiscountKind, value: Number(codes[0].value) });
     }
   }
-  const discountPaise = Number(category.price_paise) - pricePaise;
+  const discountPaise = d.premium ? 0 : Number(category.price_paise) - pricePaise;
 
   const isPaid = pricePaise > 0;
 
@@ -288,7 +325,8 @@ export async function POST(request: Request) {
         category_id, full_name, date_of_birth, gender, phone, email, city, state,
         tshirt_size, emergency_name, emergency_phone, blood_group,
         guardian_name, guardian_phone, guardian_email, consent_terms, consent_messages,
-        consent_updates, amount_paise, status, referral_code, discount_code, discount_paise
+        consent_updates, amount_paise, status, referral_code, discount_code, discount_paise,
+        premium_purchase
       )
       select
         ${d.categoryId}, ${d.fullName}, ${d.dateOfBirth}::date, ${d.gender},
@@ -301,8 +339,9 @@ export async function POST(request: Request) {
         -- The marketing opt-in was removed from the form, so it is always false.
         true, false,
         ${pricePaise}::integer, ${startStatus}::text, ${referralCode}::text,
-        ${discountCode}::text, ${discountPaise}::integer
-      where (
+        ${discountCode}::text, ${discountPaise}::integer,
+        ${d.premium}::boolean
+      where ${d.premium}::boolean or (
         select count(*) from registrations
         where category_id = ${d.categoryId}
           and (
@@ -352,7 +391,12 @@ export async function POST(request: Request) {
     const order = await createOrder({
       amountPaise: pricePaise,
       receipt: registrationId,
-      notes: { registration_id: registrationId, category: d.categoryId, discount_code: discountCode ?? "" },
+      notes: {
+        registration_id: registrationId,
+        category: d.categoryId,
+        discount_code: discountCode ?? "",
+        kind: d.premium ? "premium_registration" : "registration",
+      },
     });
     await sql`
       update registrations set razorpay_order_id = ${order.id}

@@ -66,10 +66,14 @@ export default function RegisterForm({
   categories,
   initialCategoryId,
   initialReferralCode = "",
+  premium = false,
 }: {
   categories: Category[];
   initialCategoryId: string;
   initialReferralCode?: string;
+  // Premium registration (on the /premium page): flat Premium price for every race, no code field.
+  // The categories passed in already carry the Premium price; the server works it out again.
+  premium?: boolean;
 }) {
   const firstCategory =
     categories.find((c) => c.id === initialCategoryId) ?? categories[0];
@@ -386,9 +390,10 @@ export default function RegisterForm({
     }
     setErrors({});
     // Send only the contact details that apply to this runner's age
+    const base = premium ? { ...form, referralCode: "", premium: true } : form;
     const payload = isMinor
-      ? { ...form, phone: "", email: "" }
-      : { ...form, guardianName: "", guardianPhone: "", guardianEmail: "" };
+      ? { ...base, phone: "", email: "" }
+      : { ...base, guardianName: "", guardianPhone: "", guardianEmail: "" };
     try {
       const res = await fetch("/api/register", {
         method: "POST",
@@ -427,10 +432,16 @@ export default function RegisterForm({
   if (status === "done") {
     return (
       <div className="rounded-xl bg-green-100 p-5 text-green-900">
-        <p className="font-semibold">You&apos;re registered! See you at the start line.</p>
+        <p className="font-semibold">
+          {premium
+            ? "You're registered as a Premium runner! See you at the start line."
+            : "You're registered! See you at the start line."}
+        </p>
         <p className="mt-2">Your registration ID: <strong>{code}</strong></p>
         <p className="mt-2 text-sm">
-          A confirmation will be sent to {isMinor ? form.guardianEmail : form.email}.
+          {premium
+            ? `Your registration and Premium confirmations will be sent to ${isMinor ? form.guardianEmail : form.email}.`
+            : `A confirmation will be sent to ${isMinor ? form.guardianEmail : form.email}.`}
         </p>
       </div>
     );
@@ -506,7 +517,7 @@ export default function RegisterForm({
             </option>
           ))}
         </select>
-        {/^\s*2K\b/i.test(selected.name) && (
+        {!premium && /^\s*2K\b/i.test(selected.name) && (
           <p className="mt-1 text-sm text-red-700">
             *Only a T-shirt is provided for the 2K run. No medal, no refreshments, no breakfast, no BIB and no prize.
           </p>
@@ -674,6 +685,7 @@ export default function RegisterForm({
         {fieldError("bloodGroup")}
       </div>
 
+      {!premium && (
       <div>
         <label className={labelClass} htmlFor="referralCode">Referral code (optional)</label>
         <input id="referralCode" maxLength={30} autoComplete="off" autoCapitalize="characters"
@@ -689,6 +701,7 @@ export default function RegisterForm({
         )}
         {fieldError("referralCode")}
       </div>
+      )}
 
       <div>
       <label className="flex items-start gap-2 text-sm">

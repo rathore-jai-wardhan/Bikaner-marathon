@@ -4,22 +4,14 @@ import { PremiumFeatureList } from '../../components/premium_feature_list'
 import './premium.css'
 
 export const metadata: Metadata = {
-  title: 'Premium Add-on | Bikaji Bikaner Marathon',
-  description: 'Upgrade your Bikaji Bikaner Marathon registration with the Premium Add-on.',
+  title: 'Premium | Bikaji Bikaner Marathon',
+  description: 'Upgrade to Premium, or register directly as a Premium runner, at the Bikaji Bikaner Marathon.',
 }
 
-// Static page (opens instantly). The slot count and form live in components/premium_live.tsx.
+// Static page (opens instantly). The heading, slot count and forms live in components/premium_live.tsx.
 export default function PremiumPage() {
   return (
     <main className="pm-page">
-      <section className="pm-top">
-        <div className="pm-ex">★ EXCLUSIVE ★</div>
-        <h1>Premium Add-on</h1>
-        <p className="pm-sub">
-          Already registered? Upgrade your race to Premium. What you paid for your race is taken off the ₹2,999 price.
-        </p>
-      </section>
-
       <PremiumLive />
 
       <section className="pm-features" aria-labelledby="pm-feat-title">

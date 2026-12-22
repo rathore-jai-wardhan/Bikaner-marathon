@@ -1,4 +1,5 @@
 import { sql } from "./db";
+import { createPremiumForRegistration } from "./premium";
 
 export type PaidResult =
   | { result: "paid"; registrationId: string }
@@ -26,6 +27,7 @@ export async function markPaid(
   const reg = found[0];
   if (!reg) return { result: "not_found" };
   if (reg.status === "paid") {
+    await premiumAfterPayment(reg.id, paymentId);
     return { result: "already_paid", registrationId: reg.id };
   }
 
@@ -42,7 +44,10 @@ export async function markPaid(
       where id = ${reg.id} and status = 'pending'
       returning id
     `;
-    if (rows.length > 0) return { result: "paid", registrationId: reg.id };
+    if (rows.length > 0) {
+      await premiumAfterPayment(reg.id, paymentId);
+      return { result: "paid", registrationId: reg.id };
+    }
 
     const again = await sql`select status from registrations where id = ${reg.id}`;
     if (again[0]?.status === "paid") {
@@ -62,5 +67,13 @@ export async function markPaid(
       return { result: "duplicate_person" };
     }
     throw err;
+  }
+}
+// For a Premium registration: record its Premium slot. Never undoes the registration if it fails.
+async function premiumAfterPayment(registrationId: string, paymentId: string): Promise<void> {
+  try {
+    await createPremiumForRegistration(registrationId, paymentId);
+  } catch (err) {
+    console.error("Could not record Premium for registration", registrationId, err);
   }
 }
