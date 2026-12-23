@@ -50,9 +50,9 @@ export default function Footer() {
 
         <div>
           <h4>Policies</h4>
-          <Link href="/terms_and_conditions">Terms and Conditions</Link>
-          <Link href="/privacy_policy">Privacy Policy</Link>
-          <Link href="/refund_policy">Refund and Cancellation Policy</Link>
+          <Link prefetch={false} href="/terms_and_conditions">Terms and Conditions</Link>
+          <Link prefetch={false} href="/privacy_policy">Privacy Policy</Link>
+          <Link prefetch={false} href="/refund_policy">Refund and Cancellation Policy</Link>
         </div>
       </div>
       <div className="bm-copyr">© 2026 Bikaner Marathon. All rights reserved.</div>

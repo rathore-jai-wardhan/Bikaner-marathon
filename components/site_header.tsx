@@ -44,11 +44,11 @@ export default function SiteHeader() {
   return (
     <div className={open ? 'bm-menu-open' : undefined}>
       <header className="bm-header">
-        <Link href="/" className="bm-brand" aria-label="Bikaner Marathon home">
+        <Link prefetch={false} href="/" className="bm-brand" aria-label="Bikaner Marathon home">
           <img src="/logo-round.webp" alt="Bikaner Marathon" width={60} height={60} />
         </Link>
         <div className="bm-hdr-actions">
-          <Link href="/register" target="_blank" rel="noopener noreferrer" className="bm-btn-register">
+          <Link prefetch={false} href="/register" target="_blank" rel="noopener noreferrer" className="bm-btn-register">
             Register now
           </Link>
           <button
@@ -83,7 +83,7 @@ export default function SiteHeader() {
                 {l.label}
               </a>
             ) : (
-              <Link
+              <Link prefetch={false}
                 key={l.href}
                 href={l.href}
                 aria-current={pathname === l.href ? 'page' : undefined}
@@ -94,7 +94,7 @@ export default function SiteHeader() {
             )
           )}
         </nav>
-        <Link href="/register" target="_blank" rel="noopener noreferrer" className="bm-btn-register">
+        <Link prefetch={false} href="/register" target="_blank" rel="noopener noreferrer" className="bm-btn-register">
           Register now
         </Link>
       </aside>

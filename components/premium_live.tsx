@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import PremiumForm from './premium_form'
 import RegisterForm from './register_form'
+import { getPremiumSlots } from '../lib/premium_slots_client'
 
 type Category = { id: string; name: string; price_paise: number; max_age: number | null; tshirt_sizes: string[] }
 
@@ -19,14 +20,11 @@ export default function PremiumLive() {
 
   useEffect(() => {
     let alive = true
-    fetch('/api/premium/slots', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!alive || !d) return
-        setOpen(Boolean(d.open))
-        setSlots(typeof d.slotsLeft === 'number' ? d.slotsLeft : null)
-      })
-      .catch(() => {})
+    getPremiumSlots().then((d) => {
+      if (!alive || !d) return
+      setOpen(d.open)
+      setSlots(d.slotsLeft)
+    })
     return () => {
       alive = false
     }

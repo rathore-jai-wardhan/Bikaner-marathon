@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { getPremiumSlots } from '../lib/premium_slots_client'
 
 // Golden strip at the very top of every page (it stays with the header while scrolling),
 // announcing the Premium Add-on. "Reserve your slot" opens /premium in a new tab.
@@ -15,12 +16,9 @@ export default function PremiumStrip() {
 
   useEffect(() => {
     let alive = true
-    fetch('/api/premium/slots', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (alive && d && d.open === false) setOpen(false)
-      })
-      .catch(() => {})
+    getPremiumSlots().then((d) => {
+      if (alive && d && d.open === false) setOpen(false)
+    })
     return () => {
       alive = false
     }

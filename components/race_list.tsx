@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import RouteMap, { type StravaRoute } from './route_map'
 import { PremiumFeatureList } from './premium_feature_list'
+import { getPremiumSlots } from '../lib/premium_slots_client'
 
 export type Race = {
   key: string
@@ -62,24 +63,23 @@ export default function RaceList({ races }: { races: Race[] }) {
   const toggleMap = (key: string) => setOpenMaps((m) => ({ ...m, [key]: !m[key] }))
   const [benefitsOpen, setBenefitsOpen] = useState(false)
 
-  // Premium slots left, as shown to visitors. Refreshed every 20 seconds so it counts down live.
+  // Premium slots left, as shown to visitors. Loaded once, and again when the visitor comes back
+  // to this tab (at most once a minute), instead of every 20 seconds.
   const [slots, setSlots] = useState<number | null>(null)
   useEffect(() => {
     let stop = false
     const load = async () => {
-      try {
-        const res = await fetch('/api/premium/slots', { cache: 'no-store' })
-        const data = await res.json()
-        if (!stop) setSlots(data.open ? Number(data.slotsLeft) : 0)
-      } catch {
-        // keep the last number
-      }
+      const info = await getPremiumSlots()
+      if (!stop && info) setSlots(info.open ? info.slotsLeft : 0)
     }
     load()
-    const t = window.setInterval(load, 20000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load()
+    }
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       stop = true
-      window.clearInterval(t)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
 
