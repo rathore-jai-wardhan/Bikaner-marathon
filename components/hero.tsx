@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, type CSSProperties } from 'react'
+import { premiumDeadlinePassed } from '../lib/premium_deadline'
 
 // Drifting sand specks: fixed positions so the server and browser render the same thing
 const SAND = [
@@ -101,8 +102,13 @@ function Herder() {
 export default function Hero() {
   // Motion starts 1 second after the page loads
   const [go, setGo] = useState(false)
+  // The Go Premium button disappears once Premium sales have ended
+  const [premiumOver, setPremiumOver] = useState(false)
   useEffect(() => {
-    const t = setTimeout(() => setGo(true), 1000)
+    const t = setTimeout(() => {
+      setGo(true)
+      setPremiumOver(premiumDeadlinePassed())
+    }, 1000)
     return () => clearTimeout(t)
   }, [])
 
@@ -180,12 +186,15 @@ export default function Hero() {
             <span>The Laxmi Niwas Palace</span>
           </a>
         </div>
-        <div className="bm-date">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="2" />
-            <path d="M3 10h18M8 3v4M16 3v4" />
-          </svg>
-          27th December 2026
+        <div className="bm-ctas">
+          {!premiumOver && (
+            <a className="bm-cta-premium" href="/premium" target="_blank" rel="noopener noreferrer">
+              Go Premium <span aria-hidden="true">→</span>
+            </a>
+          )}
+          <a className="bm-cta-expo" href="/bib-expo" target="_blank" rel="noopener noreferrer">
+            BIB Expo · 26 Dec, Junagarh Fort <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>

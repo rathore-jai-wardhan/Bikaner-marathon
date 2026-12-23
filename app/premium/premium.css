@@ -51,3 +51,17 @@
 .pm-reg-sub { margin: 6px 0 18px; text-align: center; color: #7a6558; font-size: 14.5px; }
 .pm-reg-sub strong { color: #8f3f22; }
 .pm-reg-loading { text-align: center; color: #8a776b; padding: 24px 0; }
+
+/* Premium deadline countdown (components/premium_countdown.tsx) */
+.pm-cd {
+  display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px;
+  margin: 16px auto 0; padding: 9px 18px; border-radius: 14px;
+  background: #3b1a0d; color: #fbf6f1; font-family: var(--font-heading), sans-serif;
+  box-shadow: 0 12px 26px -16px rgba(59, 26, 13, 0.9);
+}
+.pm-cd-label { font-style: italic; font-weight: 600; font-size: 14px; opacity: .9; }
+.pm-cd-time { font-variant-numeric: tabular-nums; }
+.pm-cd-time b { font-weight: 800; font-size: 19px; color: #f6c86b; }
+.pm-cd-time small { font-size: 12px; margin: 0 7px 0 2px; opacity: .8; }
+.pm-cd-time small:last-child { margin-right: 0; }
+.pm-cd-over { font-weight: 700; font-size: 15px; }

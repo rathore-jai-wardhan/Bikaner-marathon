@@ -3,11 +3,15 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { premiumDeadlinePassed } from '../lib/premium_deadline'
 
 // Menu entries. "Contact us" jumps to the footer, which is on every page.
-// Links starting with http open in a new tab.
+// Links starting with http, and the pages in NEW_TAB, open in a new tab.
+const NEW_TAB = ['/premium', '/bib-expo', '/race-day']
 const links = [
   { href: '/', label: 'Home' },
+  { href: '/bib-expo', label: 'BIB Expo' },
+  { href: '/race-day', label: 'Race Day' },
   { href: '/race-categories', label: 'Race Categories' },
   {
     href: 'https://docs.google.com/forms/d/e/1FAIpQLSeMNWBcuVZFpWQpFBKSPABGatIjdS_6xq-lkJm_OtfKCbwdHA/viewform',
@@ -20,6 +24,13 @@ const links = [
 export default function SiteHeader() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
+  // Header button: "Go Premium" until Premium sales end, then "Race Day"
+  const [premiumOver, setPremiumOver] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setPremiumOver(premiumDeadlinePassed()), 0)
+    return () => clearTimeout(t)
+  }, [])
+  const cta = premiumOver ? { href: '/race-day', label: 'Race Day' } : { href: '/premium', label: 'Go Premium' }
 
   // Close the menu whenever the page changes
   useEffect(() => {
@@ -48,8 +59,8 @@ export default function SiteHeader() {
           <img src="/logo-round.webp" alt="Bikaner Marathon" width={60} height={60} />
         </Link>
         <div className="bm-hdr-actions">
-          <Link prefetch={false} href="/register" target="_blank" rel="noopener noreferrer" className="bm-btn-register">
-            Register now
+          <Link prefetch={false} href={cta.href} target="_blank" rel="noopener noreferrer" className="bm-btn-register">
+            {cta.label}
           </Link>
           <button
             type="button"
@@ -78,7 +89,7 @@ export default function SiteHeader() {
               <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
                 {l.label}
               </a>
-            ) : l.href.startsWith('http') ? (
+            ) : l.href.startsWith('http') || NEW_TAB.includes(l.href) ? (
               <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                 {l.label}
               </a>
@@ -94,8 +105,8 @@ export default function SiteHeader() {
             )
           )}
         </nav>
-        <Link prefetch={false} href="/register" target="_blank" rel="noopener noreferrer" className="bm-btn-register">
-          Register now
+        <Link prefetch={false} href={cta.href} target="_blank" rel="noopener noreferrer" className="bm-btn-register">
+          {cta.label}
         </Link>
       </aside>
     </div>

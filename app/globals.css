@@ -426,3 +426,44 @@ h1, h2, h3, .heading-font {
 }
 .rcl-text { margin: 16px auto 0; max-width: 600px; font-size: clamp(16px, 2.2vw, 19px); line-height: 1.6; color: #f7eadf; }
 .rcl-date { margin: 10px 0 0; font-size: 15px; font-style: italic; color: #e5cdb9; }
+
+/* ================= Hero buttons: Go Premium + BIB Expo (components/hero.tsx) ================= */
+.bm-ctas { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 12px; }
+.bm-cta-premium {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 30px; border-radius: 999px;
+  font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: clamp(17px, 2.2vw, 20px); letter-spacing: .3px;
+  color: #3a1a0d; text-decoration: none;
+  background: linear-gradient(110deg, #e8a33d 0%, #f8e2a2 25%, #e8a33d 50%, #f8e2a2 75%, #e8a33d 100%);
+  background-size: 300% 100%;
+  animation: bmGold 6s linear infinite, bmGlow 2.4s ease-in-out infinite;
+  transition: transform .2s;
+}
+.bm-cta-premium::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .75) 50%, transparent 70%);
+  transform: translateX(-120%); animation: bmShine 3.2s ease-in-out infinite;
+}
+.bm-cta-premium span { display: inline-block; transition: transform .2s; }
+.bm-cta-premium:hover { transform: translateY(-2px); }
+.bm-cta-premium:hover span { transform: translateX(4px); }
+@keyframes bmGold { to { background-position: 300% 0; } }
+@keyframes bmGlow {
+  0%, 100% { box-shadow: 0 10px 24px -12px rgba(200, 120, 20, .7), 0 0 0 0 rgba(232, 163, 61, .45); }
+  50% { box-shadow: 0 10px 24px -12px rgba(200, 120, 20, .7), 0 0 0 10px rgba(232, 163, 61, 0); }
+}
+@keyframes bmShine { 0%, 50% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.bm-cta-expo {
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px;
+  font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: clamp(16px, 2vw, 18px);
+  color: #fff3d6; text-decoration: none; letter-spacing: .2px;
+  background: linear-gradient(135deg, #b54e29, #8f3f22 60%, #6e2e17);
+  border: 1.5px solid rgba(246, 220, 150, .55);
+  box-shadow: 0 12px 26px -12px rgba(110, 46, 23, .85), inset 0 1px 0 rgba(255, 255, 255, .18);
+  transition: transform .2s, box-shadow .2s, filter .2s;
+}
+.bm-cta-expo span { display: inline-block; transition: transform .2s; }
+.bm-cta-expo:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 16px 30px -12px rgba(110, 46, 23, .95); }
+.bm-cta-expo:hover span { transform: translateX(4px); }
+.bm-cta-expo:active, .bm-cta-premium:active { transform: translateY(0) scale(.98); }
+@media (prefers-reduced-motion: reduce) { .bm-cta-premium, .bm-cta-premium::after { animation: none; } }

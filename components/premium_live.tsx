@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import PremiumForm from './premium_form'
 import RegisterForm from './register_form'
+import PremiumCountdown from './premium_countdown'
 import { getPremiumSlots } from '../lib/premium_slots_client'
 
 type Category = { id: string; name: string; price_paise: number; max_age: number | null; tshirt_sizes: string[] }
@@ -57,6 +58,7 @@ export default function PremiumLive() {
             ? 'New runner? Register for any race directly as a Premium runner at a flat ₹2,999.'
             : 'Already registered? Upgrade your race to Premium. What you paid for your race is taken off the ₹2,999 price.'}
         </p>
+        <PremiumCountdown />
       </section>
 
       {open && (

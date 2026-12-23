@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { cleanPhone } from "./phone";
+import { premiumDeadlinePassed } from "./premium_deadline";
 
 // Premium comes two ways, sharing one pool of slots:
 //  1. Add-on: an upgrade bought on top of an existing, confirmed registration.
@@ -26,7 +27,8 @@ export async function getSettings(): Promise<PremiumSettings> {
     base_price_paise: Number(r.base_price_paise),
     total_slots: Number(r.total_slots),
     display_offset: Number(r.display_offset),
-    is_open: Boolean(r.is_open),
+    // Closed by the switch in Neon, or automatically once the deadline has passed
+    is_open: Boolean(r.is_open) && !premiumDeadlinePassed(),
   };
 }
 

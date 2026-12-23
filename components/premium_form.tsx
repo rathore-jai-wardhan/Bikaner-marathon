@@ -164,7 +164,7 @@ export default function PremiumForm({ open }: { open: boolean }) {
   if (!open) {
     return (
       <p className="rounded-lg bg-black/5 p-4 text-center font-semibold">
-        All Premium slots are taken, or Premium sales are closed.
+        Premium sales are now closed. Thank you for the amazing response!
       </p>
     );
   }

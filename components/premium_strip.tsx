@@ -9,7 +9,7 @@ import { getPremiumSlots } from '../lib/premium_slots_client'
 // It shows straight away (part of the page itself, no waiting), then quietly checks the database
 // and hides itself if Premium sales are closed or sold out. It never shows on the /premium page.
 // To switch the strip off completely, set SHOW_STRIP to false.
-const SHOW_STRIP = true
+const SHOW_STRIP = false
 export default function PremiumStrip() {
   const path = usePathname()
   const [open, setOpen] = useState(true)

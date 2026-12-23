@@ -1,0 +1,64 @@
+/* BIB Expo page */
+.bx { background: var(--cream); color: var(--charcoal); padding-bottom: 56px; }
+/* Photo backdrop (set on the section), with a warm dark shade so the text stays readable */
+.bx-hero {
+  position: relative; overflow: hidden; isolation: isolate; text-align: center;
+  min-height: clamp(380px, 56vw, 520px); display: flex; align-items: center; justify-content: center;
+  padding: 48px 18px; background-size: cover; background-position: 50% 40%; background-color: #7a3a22;
+}
+.bx-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(40, 16, 6, .55) 0%, rgba(40, 16, 6, .45) 45%, rgba(40, 16, 6, .78) 100%);
+}
+.bx-hero-copy { position: relative; max-width: 760px; margin: 0 auto; color: #fff; }
+.bx-eyebrow { font-family: var(--font-heading), sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #f6dc96; }
+.bx-hero h1 { margin: 8px 0 0; font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: clamp(42px, 8vw, 76px); line-height: 1; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, .45); }
+.bx-lead { margin: 10px 0 0; font-size: clamp(15px, 2vw, 18px); color: #f7eadf; }
+.bx-facts { margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.bx-fact {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px;
+  background: rgba(251, 246, 241, 0.92); border: 1.5px solid #f6dc96;
+  font-family: var(--font-heading), sans-serif; font-weight: 700; font-size: 14.5px; color: var(--rust);
+}
+.bx-fact b { font-weight: 400; }
+.bx-hero-countdown { margin-top: 22px; }
+
+.bx-sec { max-width: 980px; margin: 0 auto; padding: clamp(30px, 5vw, 46px) 18px 0; }
+.bx-sec h2 { margin: 0 0 16px; text-align: center; font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: clamp(24px, 3.6vw, 32px); }
+
+.bx-bring { list-style: none; margin: 0 auto; padding: 0; max-width: 680px; display: grid; gap: 10px; }
+.bx-bring li {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
+  background: #fff; border: 1px solid #efd9c4; line-height: 1.5; font-size: 15px;
+}
+.bx-bring li span {
+  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--rust); color: #fff; font-family: var(--font-heading), sans-serif; font-weight: 700; font-size: 13px;
+}
+.bx-bring li p { margin: 0; }
+.bx-premium-note {
+  max-width: 680px; margin: 12px auto 0; padding: 12px 16px; border-radius: 14px; line-height: 1.5; font-size: 14.5px;
+  background: linear-gradient(110deg, #f6dc96, #e8a33d); color: #3a1a0d;
+}
+
+.bx-races { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .bx-races { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .bx-races { grid-template-columns: 1fr; } }
+.bx-race { background: #fff; border: 1.5px solid #f1cf86; border-radius: 18px; padding: 16px 16px 14px; box-shadow: 0 14px 30px -24px rgba(90, 40, 10, .6); }
+.bx-race-head { display: flex; align-items: baseline; gap: 8px; padding-bottom: 10px; border-bottom: 1px dashed #efd9c4; }
+.bx-dist { font-family: var(--font-heading), sans-serif; font-weight: 800; font-size: 28px; color: var(--rust); line-height: 1; }
+.bx-rname { font-family: var(--font-heading), sans-serif; font-weight: 700; font-size: 15px; color: #5a3a28; }
+.bx-group { margin-top: 12px; }
+.bx-group-title { font-size: 11.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: #a07a5e; }
+.bx-group ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 15px; }
+.bx-group li { color: #2f6b3c; font-weight: 600; }
+.bx-race-note { margin: 12px 0 0; font-size: 13px; color: #a3412b; line-height: 1.45; }
+
+.bx-map { max-width: 860px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 1.5px solid #f1cf86; box-shadow: 0 18px 40px -28px rgba(90, 40, 10, .7); background: #eee; }
+.bx-map iframe { display: block; width: 100%; height: clamp(260px, 45vw, 400px); border: 0; }
+.bx-map-btn {
+  display: flex; width: fit-content; margin: 16px auto 0; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px;
+  background: var(--rust); color: #fff3d6; text-decoration: none; font-family: var(--font-heading), sans-serif; font-weight: 700; font-size: 15px;
+}
+.bx-map-btn:hover { background: #6e2e17; }
+.bx-map-note { max-width: 640px; margin: -6px auto 16px; text-align: center; color: #7a6558; font-size: 15px; line-height: 1.5; }
