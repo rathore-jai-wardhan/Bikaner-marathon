@@ -5,7 +5,7 @@ import { PREMIUM_DEADLINE } from '../lib/premium_deadline'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-// "Premium registration ends in 1d 04h 12m 09s" on the Premium page.
+// "Premium registration ends in 1d 04h 12m 09s" on the Premium page. Disappears at zero.
 export default function PremiumCountdown() {
   const [now, setNow] = useState<number | null>(null) // null until the browser takes over
 
@@ -17,9 +17,8 @@ export default function PremiumCountdown() {
   }, [])
 
   const left = now === null ? null : Math.max(0, Math.floor((PREMIUM_DEADLINE.getTime() - now) / 1000))
-  if (left === 0) {
-    return <div className="pm-cd pm-cd-over">Premium registration has closed</div>
-  }
+  // Timer finished: hide it. Premium itself stays open.
+  if (left === 0) return null
   const d = left === null ? null : Math.floor(left / 86400)
   const h = left === null ? null : Math.floor((left % 86400) / 3600)
   const m = left === null ? null : Math.floor((left % 3600) / 60)
