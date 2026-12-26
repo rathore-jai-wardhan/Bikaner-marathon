@@ -1,16 +1,20 @@
 import { sql } from "../../../../lib/db";
 import { createOrder } from "../../../../lib/razorpay";
 import { alreadyPremium, findRegistration, getSettings, priceFor, realSlotsLeft } from "../../../../lib/premium";
+import { REGISTRATIONS_CLOSED } from "../../../../lib/registration_status";
 
 const SLOTS_BUSY =
   "All remaining Premium slots are being booked right now. If a payment isn't completed, a slot frees up within 15 minutes, so please try again shortly.";
 
 export const dynamic = "force-dynamic";
 
-// POST /api/premium/order { registrationId, phone }
-// Checks everything again on the server, reserves a slot and creates the Razorpay order.
-// The amount is always worked out here, never taken from the browser.
 export async function POST(request: Request) {
+  // Stop new Premium upgrade orders while keeping verification/webhooks available
+  // for payments that were already initiated.
+  if (REGISTRATIONS_CLOSED) {
+    return Response.json({ error: "Registrations for the Bikaner Marathon 2026 are now closed." }, { status: 403 });
+  }
+
   const body = await request.json().catch(() => ({}));
   const code = typeof body.registrationId === "string" ? body.registrationId : "";
   const phone = typeof body.phone === "string" ? body.phone : "";
@@ -29,7 +33,6 @@ export async function POST(request: Request) {
   const s = await getSettings();
   if (!s.is_open) return Response.json({ error: "Premium Add-on sales are closed." }, { status: 409 });
 
-  // Too many unfinished attempts for this registration? (slows abuse)
   const recent = await sql`
     select count(*)::int as n from premium_addons
     where registration_id = ${reg.id} and status = 'pending' and created_at > now() - interval '1 hour'
@@ -39,9 +42,6 @@ export async function POST(request: Request) {
   }
 
   const price = priceFor(s.base_price_paise, reg.paidPaise);
-
-  // Reserve a slot only if one is really free. A payment that someone has started holds its slot
-  // for 15 minutes, so two people can never pay for the last slot (the same check runs inside the insert).
   if ((await realSlotsLeft(s.total_slots)) <= 0) {
     return Response.json({ error: SLOTS_BUSY }, { status: 409 });
   }
@@ -54,9 +54,7 @@ export async function POST(request: Request) {
     ) < ${s.total_slots}
     returning id
   `;
-  if (rows.length === 0) {
-    return Response.json({ error: SLOTS_BUSY }, { status: 409 });
-  }
+  if (rows.length === 0) return Response.json({ error: SLOTS_BUSY }, { status: 409 });
   const addonId = String(rows[0].id);
 
   try {
